@@ -1,8 +1,8 @@
 # Move to a new version of a dataset
 
-A project keeps the version named on its [pin](../data/versions-and-pins.md#a-pin) until you ask for another. You need not move.
+A project keeps the version named on its [pin](../data/versions-and-pins.md#a-pin) until you ask for another. You do not have to move.
 
-The data curator tells the chair after each release. The build's `README.md` in `data-processing` says in one line what changed in each version.
+The data curator tells the chair after each release. On github.com, the build's `README.md` in `data-processing` has one line for each version, which says what changed.
 
 **Ask Claude.** In the project:
 

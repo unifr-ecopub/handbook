@@ -38,11 +38,13 @@ Step complete: <step>
 
 ## 4. Run everything and read how it ended
 
-A full run runs every step from empty working files. Results count only after one. A project with R or Python steps [runs differently on Windows](../researcher/work-with-r-steps.md#run-the-project-on-windows).
+A full run runs every step from empty working files. Results count only after a full run. A project with R or Python steps [runs differently on Windows](../researcher/work-with-r-steps.md#run-the-project-on-windows).
 
 ```prompt
 Run everything.
 ```
+
+After the run, ask how it ended:
 
 ```prompt
 Did my run finish?
@@ -64,8 +66,8 @@ A commit records the changed files with a summary. A push sends the commit to Gi
 Commit and push.
 ```
 
-Claude pulls, lists the changed files in plain words, and commits them to `main`. Before pushing for the first time in a session, Claude warns you that the first push from this machine opens a GitHub sign-in window, and waits. Sign in with your GitHub Desktop account. Claude then says that it is pushed.
+Claude pulls, lists the changed files in plain words, and commits them to `main`, the project's one line of history. Before its first push in a session, Claude tells you that the first push from this machine opens a GitHub sign-in window, and waits for you. Sign in with your GitHub Desktop account. Claude then says that it is pushed.
 
-**Untested on Windows.** If git or the sign-in fails, [GitHub Desktop's buttons](../researcher/fix-a-rejected-push-or-a-conflict.md#if-claude-cannot-use-git-on-your-machine) stand in.
+**Untested on Windows.** If git or the sign-in fails, use [GitHub Desktop's buttons](../researcher/fix-a-rejected-push-or-a-conflict.md#if-claude-cannot-use-git-on-your-machine) instead.
 
 On github.com, the practice project now shows your commit. Read [the daily routine](../researcher/daily-routine.md) next, and the rules in [What never to do](../reference/never-do.md).

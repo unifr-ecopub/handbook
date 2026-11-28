@@ -43,11 +43,11 @@ flowchart LR
   E --> P["Paper"]
 ```
 
-A provider's files arrive as a delivery and stay as received. A build cleans them into a dataset, which the data curator releases as a version. A project names the version it reads on one line, its pin. Its steps write the paper's exhibits: its tables, figures and numbers.
+A provider's files arrive as a delivery and stay as received. A build cleans them into a dataset, which the data curator releases as a version. A project names the version it reads on one line, its pin. The project's steps write the paper's exhibits: tables, figures and numbers.
 
 ## Why it is built this way
 
-- **Keep code and data apart.** Code is small and changes daily. Data is large and must not change by accident. Git suits only the first.
-- **Every run starts from `master.do`.** One way in means one set of checks, whether the steps are in Stata, R, Python or a mix.
-- **Claude does the steps and you decide.** Each routine is written once, as an instruction that Claude follows on every machine. [Working with Claude](../claude/working-with-claude.md) says how you keep control.
+- **Keep code and data apart.** Code is small and changes daily. Data is large and must not change by accident. Git suits only code.
+- **Every run starts from `master.do`.** One starting point means one set of checks, whether the steps are in Stata, R, Python or a mix.
+- **Claude does the technical work, and you decide.** Each routine is written once, as an instruction that Claude follows on every machine. [Working with Claude](../claude/working-with-claude.md) says how you keep control.
 - **The platform leaves out branches, servers and database software.** Each would need someone to look after it. The price is a few failures that no check catches, named under **What can go wrong.**

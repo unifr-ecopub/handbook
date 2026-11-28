@@ -1,20 +1,33 @@
 # Handbook of the chair's research platform
 
-The platform keeps code on GitHub and data on Dropbox, and Claude does the technical steps when you ask.
+The platform keeps code on GitHub and data on Dropbox, and Claude, an AI model, does the technical work when you ask.
 
 ## New here? Do these three things
 
 1. [Set up your machine](start/set-up-your-machine.md), once.
-2. Work through [Your first day](start/first-day.md) on your practice project.
+2. Work through [Your first day: from pull to push](start/first-day.md) on your practice project.
 3. Keep [the daily routine](researcher/daily-routine.md) open while you work.
 
-[Words](reference/words.md) explains each term, such as clone, pull, step, pin and exhibit.
+All three are for a researcher. The data curator, and an assistant who writes builds, need only the first.
+
+[How the platform fits together](start/how-the-platform-fits-together.md) gives the overview, and [Words](reference/words.md) explains each term, such as clone, pull, step, pin and exhibit.
+
+## How to read this handbook
+
+- A name in angle brackets stands for your own, as in `<project>` or `<you>`.
+- Most boxes hold a request to type to Claude, or a message as the code prints it.
+- **Ask Claude.** gives the request and names the repo: open the session on your clone's top folder.
+- **Claude will ask you.** says what Claude asks before it goes on.
+- **Only you do.** names what you must do yourself.
+- **Check.** says what shows that the task worked.
+- **What can go wrong.** names a failure that no check catches.
+- **Untested on Windows.** marks something that nobody has yet tried on a university Windows machine.
 
 ## Find your path
 
 | | If you are | Start with |
 |---|---|---|
-| ![Researcher](assets/icons/researcher.svg) | a researcher | [The daily routine](researcher/daily-routine.md) |
+| ![Researcher](assets/icons/researcher.svg) | a researcher | [Follow the daily routine](researcher/daily-routine.md) |
 | ![Data curator](assets/icons/curator.svg) | the data curator | [Commit and push as the data curator](curator/commit-and-push.md) |
 | ![Assistant](assets/icons/assistant.svg) | an assistant | [Fill in a review sheet](assistant/fill-in-a-review-sheet.md) |
 | ![Data reader](assets/icons/data-reader.svg) | a reader of the shared data | [The data root](data/data-root.md) |
@@ -72,9 +85,3 @@ The platform keeps code on GitHub and data on Dropbox, and Claude does the techn
 - [Messages of a build, a release and the tests](reference/messages-build-and-release.md)
 - [What never to do](reference/never-do.md)
 - [Questions people ask](faq.md)
-
-## How to read this handbook
-
-- A name in angle brackets stands for your own, as in `<project>` or `<you>`.
-- **Ask Claude.** names the repo: open the session on that repo's top folder.
-- **Untested on Windows.** marks a step that nobody has yet tried on a university Windows machine.

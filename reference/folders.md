@@ -33,16 +33,18 @@ The layout of a project, of `data-processing` and of a replication package. [The
 └── logs/                  a dated log per run
 ```
 
-A project with R steps also holds `renv.lock` (and its `renv/` files) at the top; one with Python steps holds `.python-version`, `pyproject.toml` and `uv.lock`. Git ignores:
+A project with R steps also holds `renv.lock` (and its `renv/` files) at the top. A project with Python steps holds `.python-version`, `pyproject.toml` and `uv.lock`.
+
+Git ignores:
 
 - `temp/` and `logs/`
 - `renv/library/`
 - `.venv/` and Python cache files
-- `old-data-folder.txt` (this machine's path of an old project's folder)
+- `old-data-folder.txt` (the path of the old project's folder on this machine)
 - compiled PDFs in `paper/draft/` and `paper/presentation/`
 - data files
 
-Only code writes `paper/results/`, `code/README.md` and `temp/`, and a full run empties `temp/` first.
+Only code writes `paper/results/`, `code/README.md` and `temp/`. A full run first empties `temp/` and `paper/results/`.
 
 ## data-processing
 
@@ -79,4 +81,4 @@ The repo holds no data. Nobody edits `docs/`: it shows [the data map as pages](.
 
 In a package, the data root is the folder `data/`. A replicator sets no path.
 
-A package holds no `CLAUDE.md`, no `AGENTS.md` and no `.claude/`: Claude [leaves them out](../curator/assemble-a-replication-package.md#read-the-report). A project's `.gitattributes` also leaves them out of any archive of its repo, such as GitHub's **Download ZIP**; a clone keeps them.
+A package holds no `CLAUDE.md`, no `AGENTS.md` and no `.claude/`: Claude [leaves them out](../curator/assemble-a-replication-package.md#what-the-package-removes-and-keeps). A project's `.gitattributes` also leaves them out of any archive of its repo, such as GitHub's **Download ZIP**; a clone keeps them.

@@ -4,7 +4,7 @@ The data curator releases each dataset in versions, and each project names the v
 
 ## A version
 
-A version is the folder `processed/<dataset>/v<N>/` in the data root. It holds the dataset's `.dta` files and `manifest.txt`. That manifest gives the version's date, its files, and the commit of `data-processing` checked out at the release (the saved state of the repo on the data curator's clone). Claude releases only with everything committed and pushed, so that commit holds the code that made the files. Released versions never change.
+A version is the folder `processed/<dataset>/v<N>/` in the data root. It holds the dataset's `.dta` files and `manifest.txt`. That manifest gives the version's date, its files, and the commit of `data-processing` that the release was made from. Claude releases only with everything committed and pushed, so that commit holds the code that made the files. Released versions never change.
 
 A release writes the manifest last. A folder that has none is a release that stopped part-way, and nothing loads from it.
 
@@ -21,7 +21,7 @@ A candidate is a build's finished files. It waits in `intermediate/<dataset>/`, 
 
 - its files
 - the commit checked out when the build ran
-- a fingerprint of the code that made them (a value computed from every file of that code, which changes when any of those files changes)
+- a [fingerprint](../reference/words.md) of the code that made them
 - the date
 
 No project can pin a candidate.
@@ -35,7 +35,7 @@ global pin_<dataset> "v<N>"
 global raw_<name> "<source>/<date>"
 ```
 
-The first names a dataset's version, the second a raw delivery. A hyphen in the dataset's name is written `_` in the pin. A moved-in project may also hold a provisional line, `global old_<name> "<file or folder>"`, for an input still read from [its old folder](../researcher/move-an-existing-project-in.md#inputs-still-read-from-the-old-folder) until the data curator delivers it. Each name has one line: a second line for the same name stops the run.
+The first line names a dataset's version. The second line names a raw delivery. A hyphen in the dataset's name is written `_` in the pin. A project that was moved in may also hold a provisional line, `global old_<name> "<file or folder>"`, for an input still read from [its old folder](../researcher/move-an-existing-project-in.md#inputs-still-read-from-the-old-folder) until the data curator delivers it. Each name has one line: a second line for the same name stops the run. To change a pin, [ask Claude](../researcher/move-to-a-new-version.md).
 
 ## Which version a run read
 

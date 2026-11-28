@@ -10,27 +10,27 @@ Both mean that someone pushed to the project before you.
 My push was rejected.
 ```
 
-Claude pulls and says what came. If code, versions or results came, it runs everything, names each file the run rewrote, and commits those files too. Then it pushes again, once. If GitHub refuses again, Claude tells you git's words.
+Claude pulls and says what came. If the pull brought code, [pins](../data/versions-and-pins.md#a-pin) or results, Claude runs everything, names each file the run rewrote, and commits those files too. Then it pushes again, once. If GitHub refuses again, Claude quotes git's message.
 
 ## A conflict
 
 A conflict means that you and a colleague changed the same lines.
 
-**Ask Claude.**
+**Ask Claude.** In the project:
 
 ```prompt
 There is a conflict.
 ```
 
-For each file, Claude shows both versions in plain words.
+For each file, Claude shows both sides in plain words.
 
-**Claude will ask you.** Which version to keep, if the difference is a scientific choice. Otherwise it proposes what to keep and waits for your yes.
+**Claude will ask you.** Which side to keep, if the difference is a scientific choice. Otherwise it proposes what to keep and waits for your yes.
 
-Claude then finishes the merge. If code, versions or results were in conflict, it runs everything and names what the run rewrote. It commits the merge and says so.
+Claude then finishes the merge of the two sides. If the conflict was in code, pins or results, Claude runs everything and names what the run rewrote. Nobody merges an exhibit by hand: the full run makes it again. Claude commits the merge and says so.
 
-Claude pushes only if your original request included a push (such as "Commit and push."); otherwise ask "Push." Nobody merges an exhibit by hand: the full run makes it afresh.
+Claude pushes only if your original request included a push (such as "Commit and push."); otherwise ask "Push."
 
-**Check.** Any full run ended `Run complete`, and Claude says that it committed the merge, and that it is pushed if you asked for a push. On Windows, with R or Python steps, [you start each run yourself](work-with-r-steps.md#run-the-project-on-windows).
+**Check.** If Claude ran everything, the run ended `Run complete`. Claude says that it committed the merge and, if you asked for a push, that the merge is pushed. On Windows, with R or Python steps, [you start each run yourself](work-with-r-steps.md#run-the-project-on-windows).
 
 ## If Claude cannot use git on your machine
 
