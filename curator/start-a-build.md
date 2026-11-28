@@ -30,6 +30,6 @@ For a source whose terms [bar outside services](../data/terms-of-use.md#sources-
 
 ## Read what the run left, then commit and push
 
-On the data curator's machine, a run that ends `Run complete` and `Staged` leaves a candidate built from uncommitted code. On any other machine, the build stages nothing.
+On [the data curator's machine](../start/set-up-your-machine.md#mark-the-data-curators-machine), a run that ends `Run complete` and `Staged` leaves a candidate built from uncommitted code. On any other machine, the build stages nothing.
 
 Ask Claude to [commit and push](commit-and-push.md) the build's folder and `datamap.csv`. Once they are pushed exactly as they were when the build ran, that candidate can be [released](release-a-version.md) with no new build. If the code that makes the dataset changes after the run, the build runs again first: `release.do` refuses the candidate otherwise.

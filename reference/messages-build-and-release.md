@@ -15,10 +15,10 @@ It replaced the candidate that was there; no review sheet or hand-made table was
 ```
 
 ```text
-Run complete at commit <commit>. Not staged: only the curator's machine, which can write the data root's processed/, stages; the finished files are in this build's temp/.
+Run complete at commit <commit>. Not staged: only the curator's machine, the one whose clone holds curator-machine.txt in its top folder, stages; the finished files are in this build's temp/.
 ```
 
-A full run of the build finished on another machine. **The build author:** ask Claude to commit and push.
+A full run of the build finished on a machine that is not [marked as the data curator's](../start/set-up-your-machine.md#mark-the-data-curators-machine). **The build author:** ask Claude to commit and push.
 
 ```text
 Withdrew the candidate that was waiting in the data root's intermediate/<dataset>/: the files its staged.txt listed, and staged.txt. This run stages a new one when it ends with 'Run complete'; until then nothing is staged for <dataset>.
@@ -35,6 +35,18 @@ If a candidate was waiting, a sentence before the last one says that it was with
 A failed step and a single step print the same lines as in [a project run](messages-project-run.md#how-a-run-ends).
 
 ## Before a build runs
+
+```text
+Failed: this machine is marked as the data curator's (curator-machine.txt in the top folder of this clone), but this build cannot write the data root's processed/ folder, <folder> (r(<code>)). No step was run, and nothing was withdrawn or staged. If this is the data curator's machine, check that the folder processed/ is there in the data root and that Dropbox gives this account the right to edit it; if it is not, delete curator-machine.txt from the top folder of this clone. Then run the whole build again (r(603))
+```
+
+**The data curator:** on your own machine, check in Dropbox that `processed/` is there and that you can edit it. On any other machine, delete `curator-machine.txt` from the clone's top folder.
+
+```text
+<file> could not be erased (r(<code>)): a full build on the data curator's machine writes it, and erases it at once, to check that the machine can write processed/. Close any program that has it open, and delete it by hand; the build goes on.
+```
+
+The build goes on. **The data curator:** delete that one file from `processed/`.
 
 A build stops with a project's sentences when [the data root was not found](messages-project-run.md#before-anything-runs-the-machine-checks) and when [a pinned raw delivery is not there](messages-project-run.md#the-pins). Unlike a project, a build has opened its dated log before these checks, so such a stop leaves one.
 
@@ -90,6 +102,18 @@ release.do: <dataset> v<N> is released and cannot be changed. Release the next n
 ```
 
 **The data curator:** ask for the release of the next number. Do not ask for a build: it would replace a candidate that waits.
+
+```text
+This machine is not marked as the data curator's: the top folder of this clone, <folder>, holds no curator-machine.txt, the file that marks the data curator's machine, and only that machine releases. Release on the data curator's machine; if this is it, that file is written there on the data curator's word, and release.do is run again. Nothing was released.
+```
+
+**The data curator:** release from your own machine. If this is it, [mark it](../start/set-up-your-machine.md#mark-the-data-curators-machine) first.
+
+```text
+release.do: no commit could be read from this copy of data-processing: <why>. The manifest of a version names the commit checked out when it is released, so a release needs a normal clone, made with GitHub Desktop or git clone, with its code committed there: release from the data curator's clone of data-processing. Nothing was released.
+```
+
+`<why>` says why: it has no `.git` folder; it is a git worktree; it keeps its branches in git's reftable format; its `.git/HEAD` cannot be read; or no commit of 40 hexadecimal characters is checked out in it. **The data curator:** release from a clone made with GitHub Desktop or `git clone`.
 
 ```text
 release.do: nothing is staged for <dataset>: <folder>/ holds no staged.txt. A full run of the build's master.do on the data curator's machine stages its files there. What to do: put right, or undo, what this sentence names; then run the build's master.do again; then commit and push whatever is not yet committed and pushed, exactly as it is then; then run release.do again. Nothing was released.
