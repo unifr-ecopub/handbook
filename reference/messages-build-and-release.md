@@ -45,6 +45,12 @@ Every other stop after the withdrawal says the same. **The data curator:** once 
 A build stops with a project's sentence when [the data root was not found](messages-project-run.md#before-anything-runs-the-machine-checks). Unlike a project, a build has opened its dated log before that check, so such a stop leaves one. Each stop in this section comes before the candidate is withdrawn: a candidate that waits stays as it was.
 
 ```text
+Failed: Stata is in builds/<name>/code, but that folder's name on disk is <folder>: the capitals differ. The dataset is the build folder's name exactly as datamap.csv and the data root know it, so nothing was run, withdrawn or staged. Type cd with the folder builds/<folder>/code, its capitals as they are, or double-click master.do in that folder in Explorer, and run again (r(198))
+```
+
+This stop comes before the dated log opens. **The build author:** start the build again from the folder as it is named.
+
+```text
 Failed: this machine is marked as the data curator's (curator-machine.txt in the top folder of this clone), but this build cannot write the data root's processed/ folder, <folder> (r(<code>)). No step was run, and nothing was withdrawn or staged. If this is the data curator's machine, check that the folder processed/ is there in the data root and that Dropbox gives this account the right to edit it; if it is not, delete curator-machine.txt from the top folder of this clone. Then run the whole build again (r(603))
 ```
 
@@ -64,6 +70,12 @@ Failed: pins.do pins <dataset> <version>, which has no manifest in the data root
 ```
 
 A line of the build's `pins.do` is wrong, or Dropbox has not yet delivered what it names. **The build author:** have Claude correct the line, or wait for Dropbox, then ask for the build again.
+
+```text
+Failed: datamap.csv lists no processed file of <dataset>. No step was run, and nothing was withdrawn or staged: the candidate that may be waiting is as it was. Put the map's rows for <dataset> right (kind processed, name <dataset>/<file>), and run the whole build again (r(198))
+```
+
+**The build author:** have Claude add or correct the map's rows.
 
 
 ```text
