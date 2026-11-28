@@ -8,7 +8,7 @@ Claude is an AI model made by Anthropic. You work with it in Claude Code, a prog
 
 Each project holds written instructions for Claude: the rules in `AGENTS.md`, which `CLAUDE.md` loads, and the procedures of rarer tasks in `.claude/`. So a request such as "Run everything." means the same on every machine.
 
-Beyond a project's own files, the handbook website publishes `llms-full.txt` (every page in one file) and `llms.txt` (the page list) beside the start page. A project's own instructions still come first wherever the handbook differs.
+Beyond a project's own files, the handbook website publishes `llms-full.txt` (every page in one file) and `llms.txt` (the page list) beside the start page. Both are for AI tools: you do not have to do anything with them. A project's own instructions still come first wherever the handbook differs.
 
 ## How a task goes
 

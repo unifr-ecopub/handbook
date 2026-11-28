@@ -6,7 +6,7 @@ Do this once per machine. At the end, a full run of your first repo ends `Run co
 
 ## Before you start: what the data curator arranges
 
-- **GitHub.** The data curator [adds you](../curator/manage-repos-and-people.md#add-a-member) to the chair's organisation. GitHub emails you an invitation: open its link and accept.
+- **GitHub.** If you have no GitHub account yet, make one on github.com and send its user name to the data curator. The data curator [adds you](../curator/manage-repos-and-people.md#add-a-member) to the chair's organisation. GitHub emails you an invitation: open its link and accept.
 - **The data root,** the one folder of shared data, `chair-research-data`. Your machine needs it as a folder that Dropbox syncs.
 - **A Claude account.**
 - **The name of your first repo.** For a researcher, it is a practice project.
