@@ -18,7 +18,7 @@ local R "`W'/data"
 local out "`here'/results.txt"
 local rec "`here'/record.do"
 local tmpl = substr("`here'", 1, strrpos(substr("`here'", 1, strrpos("`here'", "/") - 1), "/")) + "project-template"
-local rcases H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50 H51 H57 H58 H59 H64 H65 H66 H67 H68 H83 H84 H85 H98 H99
+local rcases H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50 H51 H57 H58 H59 H64 H65 H66 H67 H68 H83 H84 H85 H98 H99 H120 H122
 local P "`W'/r toy"
 local C "`P'/code"
 quietly do "`here'/copytree.do" "`tmpl'" "`P'"
@@ -286,11 +286,13 @@ global t_want "chair_use: toy/toy v1"
 quietly do "`here'/logsays.do" "`W'/h39.log"
 mata: s = fileexists(st_local("tab")) ? cat(st_local("tab")) : J(0, 1, ""); st_local("ok", strofreal(rows(s) == 3 ? s[1] == "total 65520" : 0))
 do "`rec'" "`out'" H39 "an R step reads the pinned version and the raw delivery through its pin and a hand-made table from intermediate" 0 `=`rc' + 1000 * (!`said' | !`ok')'
-* A version without a manifest stops the step. The project's data root is data/ inside it, as in
-* a replication package, so the sentence points to the package's README and not to Dropbox.
+* A version without a manifest stops a run of the R step before anything is cleared, and the R
+* step run on its own, which chair_use() stops. The project's data root is data/ inside it, as in
+* a replication package, so each sentence points to the package's README and not to Dropbox.
 quietly do "`here'/toyversion.do" "`P'/data" toy v3 toy 30
 erase "`P'/data/processed/toy/v3/manifest.txt"
 quietly do "`here'/setpin.do" "`C'/pins.do" pin_toy v3
+quietly do "`here'/markers.do" "`P'" plant
 sleep 1100
 quietly cd "`C'"
 log using "`W'/h41.log", text name(h41)
@@ -298,17 +300,24 @@ capture noisily do master.do analysis/01_rtab.R
 local rc = _rc
 log close h41
 quietly cd "`here'"
-quietly do "`here'/setpin.do" "`C'/pins.do" pin_toy v1
-global t_want "chair_use: toy v3, which pins.do names, "
-quietly do "`here'/logsays.do" "`W'/h41.log"
-mata: s = cat(st_local("W") + "/h41.log"); f = select(s, substr(s, 1, 7) :== "Failed:"); st_local("said", strofreal(strtoreal(st_local("said")) & rows(f) == 1 ? f[1] == "Failed: analysis/01_rtab.R (r(" + st_local("rc") + "))" : 0))
-capture confirm file "`done'"
-do "`rec'" "`out'" H41 "an R step stops on a version without a manifest with Failed and its name and no done-file" 0 `=(`rc' == 0) + 1000 * (!`said' | !_rc)'
-global t_want `"chair_use: toy v3, which pins.do names, is not in this package's data/ folder: `P'/data/processed/toy/v3 has no manifest. The package's README.md says what to do: a version it marks rebuild is rebuilt first, as its "Instructions to replicators" say; an input the package omits is obtained as "Inputs the package omits" says."'
+global t_want `"Failed: pins.do pins pin_toy "v3", which is not in this package's data/ folder, `P'/data: processed/toy/v3/ holds no manifest.txt. The package's README.md says what to do"'
 global t_without "Dropbox"
 quietly do "`here'/logsays.do" "`W'/h41.log"
+quietly do "`here'/markers.do" "`P'" check
+capture confirm file "`done'"
+do "`rec'" "`out'" H41 "a run of an R step on a version without a manifest stops with the package's sentence before anything is cleared and leaves no done-file" 601 `=`rc' + 1000 * (!`said' | !`kept' | !_rc)'
+capture erase "`tab'"
+quietly cd "`P'"
+log using "`W'/h42.log", text name(h42)
+capture noisily rscript using "`C'/analysis/01_rtab.R"
+log close h42
+quietly cd "`here'"
+quietly do "`here'/setpin.do" "`C'/pins.do" pin_toy v1
+global t_want `"chair_use: toy v3, which pins.do names, is not in this package's data/ folder: `P'/data/processed/toy/v3 has no manifest. The package's README.md says what to do: a version it marks rebuild is rebuilt first, as its "Instructions to replicators" say; an input the package omits is obtained as "Inputs the package omits" says."'
+quietly do "`here'/logsays.do" "`W'/h42.log"
 global t_without ""
-do "`rec'" "`out'" H42 "in a package that stop says the version is not in its data folder and points to its README and not to Dropbox" 1 `said'
+capture confirm file "`tab'"
+do "`rec'" "`out'" H42 "the R step run on its own stops in chair_use on that version with the sentence that points to the package's README and not to Dropbox and writes no table" 1 `=`said' & _rc'
 
 * ---- The pins, read by Stata and by R ---------------------------------------------------------------
 * A pin line that ends with a comment: the full run's Stata step and R step each load toy v1.
@@ -323,7 +332,7 @@ quietly cd "`here'"
 global t_want "chair_use: toy/toy v1"
 quietly do "`here'/logsays.do" "`W'/h43.log"
 do "`rec'" "`out'" H43 "a pin line that ends with a comment is read by the Stata step and by the R step of one run" 0 `=`rc' + 1000 * (`nsaid' != 2)'
-* The same with a comment written /* */.
+* A comment written with a slash and a star, which R reads otherwise than Stata, stops the run.
 mata: s = cat(st_local("C") + "/pins.do"); s = select(s, !ustrregexm(s, "^global pin_toy ")) \ ("global pin_toy " + char(34) + "v1" + char(34) + " /* a note */"); unlink(st_local("C") + "/pins.do"); fh = fopen(st_local("C") + "/pins.do", "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 sleep 1100
 quietly cd "`C'"
@@ -332,9 +341,10 @@ capture noisily do master.do
 local rc = _rc
 log close h59
 quietly cd "`here'"
-global t_want "chair_use: toy/toy v1"
+mata: s = cat(st_local("C") + "/pins.do"); st_local("line", strofreal(selectindex(strpos(s, "/*"))[1]))
+global t_want "Failed: pins.do holds a /* */ comment (line `line'), which R and Python steps cannot read as Stata does"
 quietly do "`here'/logsays.do" "`W'/h59.log"
-do "`rec'" "`out'" H59 "a pin line that ends with a /* */ comment is read by the Stata step and by the R step of one run" 0 `=`rc' + 1000 * (`nsaid' != 2)'
+do "`rec'" "`out'" H59 "a pin line that ends with a /* */ comment stops a run of a project with R steps with its sentence" 198 `=`rc' + 1000 * !`said''
 * A dataset pinned on two lines stops the R step run on its own, naming the lines.
 quietly do "`here'/setpin.do" "`C'/pins.do" pin_toy v1
 mata: fh = fopen(st_local("C") + "/pins.do", "a"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34)); fclose(fh)
@@ -656,4 +666,33 @@ local rc = _rc
 quietly cd "`here'"
 mata: q = st_local("P") + "/temp/explore/06_rside_merge1.csv"; st_local("ok", strofreal(fileexists(q) ? rows(cat(q)) == 3 & cat(q)[1] == char(34) + "side" + char(34) + "," + char(34) + "_side" + char(34) + "," + char(34) + "note" + char(34) & substr(cat(q)[2], 1, 2) == "1," : 0))
 do "`rec'" "`out'" H99 "an R chair_merge on a key named side keeps the key in its list" 0 `=`rc' + 1000 * !`ok''
+global t_want ""
+
+* ---- An empty key, a commented pin, the lineage chair_use() stamps --------------------------------
+* chair_save refuses a text key with an empty value, as Stata's does, with the same sentence.
+quietly do "`here'/rstep.do" "`P'" explore/07_rblank.R rblank
+sleep 1100
+quietly cd "`C'"
+log using "`W'/h120.log", text name(h120)
+capture noisily do master.do explore/07_rblank.R
+local rc = _rc
+log close h120
+quietly cd "`here'"
+global t_want "chair_save: id does not identify a row of blank.dta: a value repeats or is missing"
+global t_without ""
+quietly do "`here'/logsays.do" "`W'/h120.log"
+mata: st_local("nofile", strofreal(!fileexists(st_local("P") + "/temp/explore/blank.dta")))
+do "`rec'" "`out'" H120 "in R chair_save refuses a text key with an empty value with the sentence for a missing key and saves nothing" 1 `=(`rc' != 0) & `said' & `nofile''
+quietly do "`here'/rstep.do" "`P'" explore/08_rstamp.R rstamp
+sleep 1100
+quietly cd "`C'"
+log using "`W'/h122.log", text name(h122)
+capture noisily do master.do explore/08_rstamp.R
+log close h122
+quietly cd "`here'"
+* What chair_use() loads carries the file inside the data root as its lineage, which saveRDS()
+* keeps, and no path of the machine.
+global t_want "lineage: processed/toy/v1/toy.dta"
+quietly do "`here'/logsays.do" "`W'/h122.log"
+do "`rec'" "`out'" H122 "the lineage chair_use() puts on what it loads in R is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `said'
 global t_want ""

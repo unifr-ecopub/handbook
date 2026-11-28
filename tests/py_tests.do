@@ -12,7 +12,7 @@ local R "`W'/data"
 local out "`here'/results.txt"
 local rec "`here'/record.do"
 local tmpl = substr("`here'", 1, strrpos(substr("`here'", 1, strrpos("`here'", "/") - 1), "/")) + "project-template"
-local pycases H86 H87 H100 H101 H103
+local pycases H86 H87 H100 H101 H103 H123 H124 H125 H126 H127 H128 H129 H130 H131 H132 H133 H134 H135 H137
 local P "`W'/py"
 local C "`P'/code"
 quietly do "`here'/copytree.do" "`tmpl'" "`P'"
@@ -20,6 +20,10 @@ quietly do "`here'/copytree.do" "`R'" "`P'/data"
 foreach f in pyproject.toml uv.lock .python-version {
     copy "`tmpl'/code/templates/py-project/`f'" "`P'/`f'", replace
 }
+* A clone of the same project whose packages are never installed (H127, H128): no .venv/.
+local N "`W'/pnone"
+quietly do "`here'/copytree.do" "`P'" "`N'"
+mata: f = st_local("N") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "analysis/01_pyflow.py" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 local why ""
 if c(os) == "Windows" local why "Python does not run in Stata's batch mode on Windows"
 else {
@@ -133,4 +137,213 @@ global t_want "append: whole numbers kept"
 global t_without ""
 quietly do "`here'/logsays.do" "`W'/h103.log"
 do "`rec'" "`out'" H103 "a Python chair_append keeps a whole number that another input lacks the column for" 0 `=`rc' + 1000 * !`said''
+global t_want ""
+
+* ---- A Python step that fails, quits or is killed after an earlier success -----------------------
+* A second step writes its table through new_file(), then stops: master.do must still say
+* Failed: <step>, and leave no done-file.
+mata: f = st_local("P") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "analysis/01_pyflow.py analysis/02_pytab.py" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+local done "`P'/temp/py_step.done"
+local tab "`P'/paper/results/tables/02_pytab.tex"
+local n 123
+foreach kind in raise quit kill twice {
+    quietly do "`here'/pystep.do" "`P'" analysis/02_pytab.py tab
+    sleep 1100
+    quietly cd "`C'"
+    capture noisily do master.do analysis/02_pytab.py
+    local rc0 = _rc
+    quietly cd "`here'"
+    quietly do "`here'/pystep.do" "`P'" analysis/02_pytab.py `kind'
+    sleep 1100
+    quietly cd "`C'"
+    log using "`W'/h`n'.log", text name(h`n')
+    capture noisily do master.do analysis/02_pytab.py
+    local rc = _rc
+    log close h`n'
+    quietly cd "`here'"
+    mata: s = cat(st_local("W") + "/h`n'.log"); f = select(s, substr(s, 1, 7) :== "Failed:"); st_local("said", strofreal(rows(f) == 1 ? f[1] == "Failed: analysis/02_pytab.py (r(" + st_local("rc") + "))" : 0))
+    global t_want = cond("`kind'" == "raise", "RuntimeError: a failure inside the Python script", cond("`kind'" == "twice", "refusing to overwrite 02_pytab.tex: an exhibit is written once per run", "analysis/02_pytab.py did not finish; Python's own message is in the stderr part of its output above"))
+    global t_without ""
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    capture confirm file "`tab'"
+    local made = !_rc
+    capture confirm file "`done'"
+    local got`n' = (`rc' == 0) + 1000 * (`rc0' != 0 | !`said' | !`made' | !_rc | !`nsaid')
+    local n = `n' + 1
+}
+quietly do "`here'/pystep.do" "`P'" analysis/02_pytab.py tab
+do "`rec'" "`out'" H123 "a Python step that raises an error stops the run with Failed and its name and Python's message and no done-file after the same step succeeded" 0 `got123'
+do "`rec'" "`out'" H124 "a Python step that quits with status 0 after writing its table stops the run with Failed and its name and no done-file after the same step succeeded" 0 `got124'
+do "`rec'" "`out'" H125 "a Python step whose Python is killed after writing its table stops the run with Failed and its name and no done-file after the same step succeeded" 0 `got125'
+do "`rec'" "`out'" H126 "a second write to one exhibit through new_file() in Python stops the run with Failed and its name and its sentence and no done-file" 0 `got126'
+
+* ---- Python not ready: one sentence before any folder is emptied ---------------------------------
+* Each is a full run; markers in temp/, temp/explore/ and the three results folders must stay, and
+* no done-file of the check is left.
+local notready "Failed: Python is not ready for this project, for the reason just above."
+* A clone whose packages are not installed (no .venv/), then the same clone without uv.lock.
+local n 127
+foreach case in lock venv {
+    if "`case'" == "lock" erase "`N'/uv.lock"
+    else copy "`P'/uv.lock" "`N'/uv.lock", replace
+    quietly do "`here'/markers.do" "`N'" plant
+    sleep 1100
+    quietly cd "`N'/code"
+    log using "`W'/h`n'.log", text name(h`n')
+    capture noisily do master.do
+    local rc = _rc
+    log close h`n'
+    quietly cd "`here'"
+    global t_want = cond("`case'" == "lock", "This project has Python steps and no uv.lock: copy what is in code/templates/py-project/ into the project folder; then, once, in the project folder, type  uv sync --frozen  and run again.", "This clone's Python packages are not installed yet: once, in the project folder, type  uv sync --frozen  and run again.")
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    local ok = `said'
+    global t_want "`notready'"
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    quietly do "`here'/markers.do" "`N'" check
+    capture confirm file "`N'/temp/py_check.done"
+    local got`n' = `rc' + 1000 * (!`ok' | !`said' | !`kept' | !_rc)
+    local n = `n' + 1
+}
+do "`rec'" "`out'" H127 "a project with Python steps and no uv.lock stops the run with its sentence before anything is cleared" 601 `got127'
+do "`rec'" "`out'" H128 "Python packages that are not installed (no .venv) stop the run with their sentence before anything is cleared" 601 `got128'
+* In the project whose packages are installed: no .python-version, another Python version than it
+* names, a package at another version than uv.lock names.
+mata: f = st_local("P") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "analysis/01_pyflow.py" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+* The project's Python's version, as uv wrote it into .venv/pyvenv.cfg.
+local have ""
+capture mata: s = cat(st_local("P") + "/.venv/pyvenv.cfg"); s = select(s, ustrregexm(s, "^version_info *= *[0-9]")); st_local("have", rows(s) ? strtrim(substr(s[1], strpos(s[1], "=") + 1, .)) : "")
+mata: v = tokens(st_local("have"), "."); st_local("other", cols(v) >= 3 ? v[1] + "." + strofreal(strtoreal(v[3]) + 1) : "3.99")
+copy "`P'/.python-version" "`W'/python-version.keep", replace
+copy "`P'/uv.lock" "`W'/uv.lock.keep", replace
+local n 129
+local cut 1
+foreach case in noversion version package {
+    if "`case'" == "noversion" erase "`P'/.python-version"
+    if "`case'" == "version" mata: f = st_local("P") + "/.python-version"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, st_local("other")); fclose(fh)
+    if "`case'" == "package" {
+        copy "`W'/python-version.keep" "`P'/.python-version", replace
+        mata: f = st_local("P") + "/uv.lock"; s = cat(f); i = selectindex(s :== "name = " + char(34) + "pandas" + char(34)); st_local("cut", strofreal(rows(i) == 1)); if (rows(i) == 1) s[i + 1] = "version = " + char(34) + "0.0.1" + char(34); unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+    }
+    quietly do "`here'/markers.do" "`P'" plant
+    sleep 1100
+    quietly cd "`C'"
+    log using "`W'/h`n'.log", text name(h`n')
+    capture noisily do master.do
+    local rc = _rc
+    log close h`n'
+    quietly cd "`here'"
+    if "`case'" == "noversion" global t_want "This project has Python steps and no .python-version that names Python's version, as in 3.14: in GitHub Desktop, discard the change that removed it, or copy it again from code/templates/py-project/"
+    if "`case'" == "version" global t_want "This project needs Python `other' (.python-version); this is Python `have': once, in the project folder, type  uv sync --frozen  and run again."
+    if "`case'" == "package" global t_want "Python packages that uv.lock names are not installed in this clone at the version it names (pandas 0.0.1 ("
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    local ok = `said'
+    global t_want "`notready'"
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    quietly do "`here'/markers.do" "`P'" check
+    capture confirm file "`P'/temp/py_check.done"
+    local got`n' = `rc' + 1000 * (!`ok' | !`said' | !`kept' | !_rc | ("`case'" == "version" & "`have'" == "") | ("`case'" == "package" & !`cut'))
+    local n = `n' + 1
+}
+copy "`W'/python-version.keep" "`P'/.python-version", replace
+copy "`W'/uv.lock.keep" "`P'/uv.lock", replace
+do "`rec'" "`out'" H129 "a project with Python steps and no .python-version stops the run with its sentence before anything is cleared" 601 `got129'
+do "`rec'" "`out'" H130 "another Python version than .python-version names stops the run with its sentence before anything is cleared" 601 `got130'
+do "`rec'" "`out'" H131 "a package at another version than uv.lock names stops the run with its sentence before anything is cleared" 601 `got131'
+* The step run on its own by another Python than the project's, as an editor may: it stops with
+* its sentence and writes nothing. That Python is the machine's python3, where there is one.
+capture erase "`W'/ownpy.txt"
+shell cd "`P'" && python3 code/analysis/02_pytab.py > "`W'/ownpy.txt" 2>&1
+mata: s = fileexists(st_local("W") + "/ownpy.txt") ? cat(st_local("W") + "/ownpy.txt") : J(0, 1, ""); st_local("ok", strofreal(sum(strpos(s, "This is not the project's own Python (it is ") :== 1) == 1)); st_local("none", strofreal(rows(s) == 0 | any(ustrregexm(s, "(command )?not found|No such file"))))
+if `none' {
+    tempname fh
+    file open `fh' using "`out'", write text append
+    file write `fh' "TEST SKIP H132: this machine has no python3 besides the project's own" _n
+    file close `fh'
+}
+else do "`rec'" "`out'" H132 "a Python step run on its own by another Python than the project's stops with its sentence" 1 `ok'
+* A Python that quits with status 0 during the check (the toy project's code/_config.py replaced by
+* a quit), with the done-file of an earlier check left in temp/: the run stops with the sentence
+* before anything is cleared, and no done-file is left.
+copy "`C'/_config.py" "`W'/_config.py.keep", replace
+mata: f = st_local("C") + "/_config.py"; unlink(f); fh = fopen(f, "w"); fput(fh, "import sys"); fput(fh, "sys.exit(0)"); fclose(fh)
+quietly do "`here'/markers.do" "`P'" plant
+mata: fh = fopen(st_local("P") + "/temp/py_check.done", "w"); fput(fh, "ready"); fclose(fh)
+sleep 1100
+quietly cd "`C'"
+log using "`W'/h133.log", text name(h133)
+capture noisily do master.do
+local rc = _rc
+log close h133
+quietly cd "`here'"
+copy "`W'/_config.py.keep" "`C'/_config.py", replace
+global t_want "`notready'"
+quietly do "`here'/logsays.do" "`W'/h133.log"
+quietly do "`here'/markers.do" "`P'" check
+capture confirm file "`P'/temp/py_check.done"
+local left = !_rc
+capture erase "`P'/temp/py_check.done"
+do "`rec'" "`out'" H133 "a Python that quits with status 0 during the check stops the run with the sentence before anything is cleared" 601 `=`rc' + 1000 * (!`said' | !`kept' | `left')'
+* The done-file of an earlier check left in a temp/ made read-only, so that it cannot be erased: the
+* run stops with the sentence that names it, before Python is called and before anything is
+* cleared. chmod, which Windows lacks; a runner that erases a file in a read-only folder all the
+* same cannot play the case either.
+local why ""
+mata: fh = fopen(st_local("P") + "/temp/sacrificial.txt", "w"); fput(fh, "x"); fclose(fh)
+shell chmod a-w "`P'/temp"
+capture erase "`P'/temp/sacrificial.txt"
+local gone = !_rc
+shell chmod u+w "`P'/temp"
+capture erase "`P'/temp/sacrificial.txt"
+if `gone' local why "this runner erases a file in a folder made read-only, as an administrator can"
+if "`why'" != "" {
+    tempname fh
+    file open `fh' using "`out'", write text append
+    file write `fh' "TEST SKIP H134: `why'" _n
+    file close `fh'
+}
+else {
+    quietly do "`here'/markers.do" "`P'" plant
+    mata: fh = fopen(st_local("P") + "/temp/py_check.done", "w"); fput(fh, "ready"); fclose(fh)
+    shell chmod a-w "`P'/temp"
+    sleep 1100
+    quietly cd "`C'"
+    log using "`W'/h134.log", text name(h134)
+    capture noisily do master.do
+    local rc = _rc
+    log close h134
+    quietly cd "`here'"
+    shell chmod u+w "`P'/temp"
+    global t_want "Failed: the file `P'/temp/py_check.done, left by an earlier check of Python, cannot be deleted, so Python was not checked: delete that file, and run again (r(601))"
+    quietly do "`here'/logsays.do" "`W'/h134.log"
+    quietly do "`here'/markers.do" "`P'" check
+    capture erase "`P'/temp/py_check.done"
+    do "`rec'" "`out'" H134 "a done-file of an earlier check of Python that cannot be erased stops the run with the sentence that names it before anything is cleared" 601 `=`rc' + 1000 * (!`said' | !`kept')'
+}
+
+* ---- An empty key, a commented pin, the lineage chair_use() stamps --------------------------------
+* chair_save refuses a text key with an empty value, as Stata's does, with the same sentence.
+quietly do "`here'/pystep.do" "`P'" explore/05_pyblank.py blank
+sleep 1100
+quietly cd "`C'"
+log using "`W'/h135.log", text name(h135)
+capture noisily do master.do explore/05_pyblank.py
+local rc = _rc
+log close h135
+quietly cd "`here'"
+global t_want "chair_save: id does not identify a row of blank.dta: a value repeats or is missing"
+quietly do "`here'/logsays.do" "`W'/h135.log"
+mata: st_local("nofile", strofreal(!fileexists(st_local("P") + "/temp/explore/blank.dta")))
+do "`rec'" "`out'" H135 "in Python chair_save refuses a text key with an empty value with the sentence for a missing key and saves nothing" 1 `=(`rc' != 0) & `said' & `nofile''
+* What chair_use() loads carries the file inside the data root as its lineage, which to_pickle()
+* keeps, and no path of the machine.
+quietly do "`here'/pystep.do" "`P'" explore/06_pystamp.py stamp
+sleep 1100
+quietly cd "`C'"
+log using "`W'/h137.log", text name(h137)
+capture noisily do master.do explore/06_pystamp.py
+log close h137
+quietly cd "`here'"
+global t_want "lineage: processed/toy/v1/toy.dta"
+quietly do "`here'/logsays.do" "`W'/h137.log"
+do "`rec'" "`out'" H137 "the lineage chair_use() puts on what it loads in Python is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `said'
 global t_want ""

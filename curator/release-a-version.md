@@ -27,6 +27,7 @@ Claude's checks of a waiting candidate: its `staged.txt` holds a fingerprint, a 
 - That code is the build's `code/` (except its logs and `code/explore/`), `code/build.do`, `ado/`, and the first line and the dataset's rows of `datamap.csv`. A README, `decisions.md`, another build or a raw source's row is not, so committing them leaves a candidate releasable.
 - If a candidate waits and passes Claude's checks, Claude asks for your yes to release that one, and does not rebuild. A rebuild would replace a candidate that someone may have looked over.
 - If a review sheet was filled since the last build, [ask for the build first](run-a-review-round.md#apply-the-filled-sheet).
+- A release runs only on [the data curator's machine](../start/set-up-your-machine.md#mark-the-data-curators-machine). Elsewhere `release.do` refuses.
 
 ## Ask Claude to release it
 
@@ -36,7 +37,7 @@ Claude's checks of a waiting candidate: its `staged.txt` holds a fingerprint, a 
 Release <dataset>.
 ```
 
-**Claude will ask you.** For your yes to `release.do`, in a message that shows the command. `<N>` is one more than the dataset's highest released version. After the release, what changed in this version.
+**Claude will ask you.** For your yes to `release.do`, in a message that shows the command. `<N>` is one more than the dataset's highest released version, or `v1` for the first; `release.do` refuses any other number. After the release, what changed in this version.
 
 **Check.** The release ends with these two lines:
 

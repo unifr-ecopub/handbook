@@ -26,7 +26,7 @@ If you do not know how a run ended, ask "Did my run finish?"
 
 After a change to `paper/draft/` or `paper/results/`, Claude updates `paper/draft/main.pdf` in place with `latexmk` and reports whether it compiled or which missing exhibits stopped it. If `latexmk` is absent, Claude says so.
 
-On Windows, with R or Python steps, Claude cannot start a run: [you start it yourself](work-with-r-steps.md#run-the-project-on-windows).
+On Windows, Claude cannot start a run that needs R or Python: [you start it yourself](work-with-r-steps.md#run-the-project-on-windows).
 
 **Untested on Windows.** Until Claude's git works there, [GitHub Desktop's buttons](fix-a-rejected-push-or-a-conflict.md#if-claude-cannot-use-git-on-your-machine) stand in.
 
@@ -42,4 +42,4 @@ One case needs no question: when the pull before a commit or push you asked for 
 
 ## What a single step does not tell you
 
-A single step runs on the working files as they were: the files in `temp/` that earlier steps saved. So it cannot show whether other results changed, and it marks the data flow page, `code/README.md`, not current. Report a number only after a full run. See also [What never to do](../reference/never-do.md).
+A single step runs on the working files as they were: the files in `temp/` that earlier steps saved. So it cannot show whether other results changed, and it marks the data flow page, `code/README.md`, not current. A Stata step that draws random numbers after another step that drew gives other numbers run alone than in the full run, and the full run's numbers are the ones that count. Report a number only after a full run. See also [What never to do](../reference/never-do.md).
