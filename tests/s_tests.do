@@ -1218,3 +1218,168 @@ else {
 }
 mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 global t_want ""
+
+* ---- A project that is not a replication package ---------------------------------------------------
+* Every toy project above holds its own data/ folder, which master.do takes for a replication
+* package's. This one, _t/moved, holds none, as a researcher's clone: its data root is the folder
+* that the data-root file in the home folder names, and it reads one input from an old folder, as
+* a project moved in from an old folder does. A Stata cannot give itself another home folder, so
+* each of these runs is a Stata of its own, started with a home folder in _t/; master.do has no
+* switch for the tests. Where that Stata cannot be started (on Windows in Stata's batch mode, which
+* starts no other program, or where its program is not found beside this Stata), each case that
+* needs it writes TEST SKIP. The package's refusal of an old-folder pin needs none.
+local mcases H138 H139 H140 H141 H142 H143 H144 H146 H147
+* The project, its data root outside it, its old folder with one input, and a home folder.
+local M "`W'/moved"
+local MC "`M'/code"
+local D "`W'/dataroot"
+local O "`W'/old folder"
+local H "`W'/home"
+quietly do "`here'/copytree.do" "`tmpl'" "`M'"
+quietly do "`here'/copytree.do" "`R'" "`D'"
+foreach d in "`O'" "`O'/inputs" "`H'" "`W'/notaroot" {
+    mkdir "`d'"
+}
+clear
+set obs 4
+generate ctn = _n
+generate share = 5
+export delimited using "`O'/inputs/shares.csv"
+clear
+quietly do "`here'/setpin.do" "`MC'/pins.do" pin_toy v1
+quietly do "`here'/setpin.do" "`MC'/pins.do" raw_toy toy-raw/2026-01-01
+quietly do "`here'/setpin.do" "`MC'/pins.do" old_shares inputs/shares.csv
+mata: f = st_local("M") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "analysis/01_old.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+mata: f = st_local("MC") + "/analysis/01_old.do"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, "chair_use toy/toy, clear"); fput(fh, "import delimited using " + char(34) + "" + char(36) + "{p_old}/" + char(36) + "{old_shares}" + char(34) + ", clear"); fput(fh, "summarize share"); fput(fh, "tempname t"); fput(fh, "file open " + char(96) + "t' using " + char(34) + "" + char(36) + "{p_results}/numbers/01_old.txt" + char(34) + ", write text"); fput(fh, "file write " + char(96) + "t' %12.0f (r(sum)) _n"); fput(fh, "file close " + char(96) + "t'"); fclose(fh)
+mata: fh = fopen(st_local("M") + "/old-data-folder.txt", "w"); fput(fh, st_local("O")); fclose(fh)
+
+* ---- The package's refusal of an old-folder pin, which needs no Stata of its own -------------------
+local K "`W'/movedpkg"
+quietly do "`here'/copytree.do" "`M'" "`K'"
+quietly do "`here'/copytree.do" "`R'" "`K'/data"
+sleep 1100
+quietly cd "`K'/code"
+log using "`W'/h145.log", text name(h145)
+capture noisily do master.do
+local rc = _rc
+log close h145
+quietly cd "`here'"
+global t_want "Failed: pins.do still reads from the project's old folder (old_shares), which a replication package does not hold: a package is made once the curator has delivered each of these inputs to the data root and its line in pins.do is a raw_ or pin_ line (r(601))"
+global t_without ""
+quietly do "`here'/logsays.do" "`W'/h145.log"
+do "`rec'" "`out'" H145 "a replication package whose pins.do still reads from the old folder stops with its sentence" 601 `=`rc' + 1000 * !`said''
+
+* ---- The Stata of its own -----------------------------------------------------------------------
+local why ""
+local ed = lower(c(edition_real))
+local exe ""
+if c(os) == "Windows" {
+    if c(mode) == "batch" local why "Stata starts no other program in batch mode on Windows: run the tests in Stata's window"
+    else local exe "`c(sysdir_stata)'Stata`=upper("`ed'")'-64.exe"
+}
+else if c(os) == "MacOSX" local exe "`c(sysdir_stata)'Stata`=upper("`ed'")'.app/Contents/MacOS/stata-`ed'"
+else local exe "`c(sysdir_stata)'`=cond("`ed'" == "be", "stata", "stata-`ed'")'"
+if "`why'" == "" {
+    capture confirm file "`exe'"
+    if _rc local why "the program of this Stata was not found at `exe', so no Stata of its own could be started"
+}
+if "`why'" != "" {
+    tempname fh
+    foreach id of local mcases {
+        file open `fh' using "`out'", write text append
+        file write `fh' "TEST SKIP `id': `why'" _n
+        file close `fh'
+        display as text "TEST SKIP `id': `why'"
+    }
+}
+else {
+    * Each run of the project is a Stata of its own, started in its code folder with the home folder
+    * H, and waited for; its log is master.log there, as for any batch run. On Windows (untested) cmd
+    * sets the home folder for the Stata it starts.
+    if c(os) == "Windows" local child `"shell cd /d "`=subinstr("`MC'", "/", "\", .)'" && set "USERPROFILE=`=subinstr("`H'", "/", "\", .)'" && "`exe'" /e do master.do"'
+    else local child `"shell cd "`MC'" && HOME="`H'" "`exe'" -b do master.do < /dev/null"'
+    local rootfile "`H'/chair-research-data.txt"
+    local log "`MC'/master.log"
+
+    * ---- The data root, found through the file in the home folder -------------------------------------
+    * No such file: the run stops with its sentence before the dated log is opened.
+    capture erase "`rootfile'"
+    capture erase "`log'"
+    mata: st_local("nlogs", strofreal(rows(dir(st_local("M") + "/logs", "files", "master_*.smcl"))))
+    `child'
+    global t_want "Failed: the data root was not found: the file `rootfile' is missing or empty. Write one line into that file, the full path of the data root on this machine (chair-research-data on Dropbox), as in C:/Users/<you>/Dropbox/chair-research-data (r(601))"
+    quietly do "`here'/logsays.do" "`log'"
+    mata: st_local("nolog", strofreal(rows(dir(st_local("M") + "/logs", "files", "master_*.smcl")) == strtoreal(st_local("nlogs"))))
+    do "`rec'" "`out'" H138 "with no data-root file in the home folder the run stops with its sentence before the dated log is opened" 1 `=`said' & `nolog''
+    * A file that names a folder with neither raw/ nor processed/.
+    mata: fh = fopen(st_local("rootfile"), "w"); fput(fh, st_local("W") + "/notaroot"); fclose(fh)
+    capture erase "`log'"
+    `child'
+    global t_want "Failed: the data root was not found: the file `rootfile' names `W'/notaroot, which is not a folder that holds raw/ or processed/ on this machine. Write one line into that file"
+    quietly do "`here'/logsays.do" "`log'"
+    do "`rec'" "`out'" H139 "a data-root file that names a folder without raw/ or processed/ stops the run with its sentence" 1 `said'
+    * The file names the data root, with a backslash at its end, as Windows' Explorer copies a path.
+    erase "`rootfile'"
+    mata: fh = fopen(st_local("rootfile"), "w"); fput(fh, st_local("D") + char(92)); fclose(fh)
+
+    * ---- An input of the old folder ---------------------------------------------------------------
+    * With old-data-folder.txt naming the old folder, a full run reads the input, ends Run complete,
+    * says in its log that its results are provisional, and the results page says so too.
+    capture erase "`log'"
+    `child'
+    global t_want "Run complete."
+    quietly do "`here'/logsays.do" "`log'"
+    local ok = `said'
+    global t_want "Provisional: this project reads 1 input from its old folder, `O': its results stay provisional until each is a delivery in the data root."
+    quietly do "`here'/logsays.do" "`log'"
+    local ok = `ok' & `said'
+    mata: s = fileexists(st_local("M") + "/paper/results/numbers/01_old.txt") ? cat(st_local("M") + "/paper/results/numbers/01_old.txt") : J(0, 1, ""); st_local("ok", strofreal(strtoreal(st_local("ok")) & rows(s) == 1 & ustrregexm(s[1], "^ *20$")))
+    mata: s = cat(st_local("M") + "/paper/results/README.md"); b = char(96); st_local("page", strofreal(sum(s :== "**Provisional.** These results read 1 input from the project's old folder, not from the data root (" + b + "old_shares" + b + " in " + b + "code/pins.do" + b + "). They stay provisional until the curator has delivered each.") == 1))
+    do "`rec'" "`out'" H140 "a project outside a package reads an input of its old folder: Run complete the Provisional line in its log and the provisional note on the results page" 1 `=`ok' & `page''
+    * old-data-folder.txt missing, empty, or naming no folder: the run stops with its sentence.
+    local n 141
+    foreach case in missing empty elsewhere {
+        capture erase "`M'/old-data-folder.txt"
+        if "`case'" == "empty" mata: fh = fopen(st_local("M") + "/old-data-folder.txt", "w"); fclose(fh)
+        if "`case'" == "elsewhere" mata: fh = fopen(st_local("M") + "/old-data-folder.txt", "w"); fput(fh, st_local("W") + "/nowhere"); fclose(fh)
+        capture erase "`log'"
+        `child'
+        local why = cond("`case'" == "elsewhere", "names `W'/nowhere, which is not a folder on this machine", "is missing or empty")
+        global t_want "Failed: pins.do reads from the project's old folder (old_shares), and the old folder was not found: the file `M'/old-data-folder.txt `why'. Write one line into that file, the full path of this project's old folder on this machine"
+        quietly do "`here'/logsays.do" "`log'"
+        local got`n' = `said'
+        local n = `n' + 1
+    }
+    do "`rec'" "`out'" H141 "with no old-data-folder.txt a project that reads from its old folder stops with its sentence" 1 `got141'
+    do "`rec'" "`out'" H142 "an empty old-data-folder.txt stops the run with the same sentence" 1 `got142'
+    do "`rec'" "`out'" H143 "an old-data-folder.txt that names no folder stops the run with its sentence" 1 `got143'
+    * An old-folder pin whose input the old folder lacks.
+    capture erase "`M'/old-data-folder.txt"
+    mata: fh = fopen(st_local("M") + "/old-data-folder.txt", "w"); fput(fh, st_local("O")); fclose(fh)
+    quietly do "`here'/setpin.do" "`MC'/pins.do" old_shares inputs/gone.csv
+    capture erase "`log'"
+    `child'
+    quietly do "`here'/setpin.do" "`MC'/pins.do" old_shares inputs/shares.csv
+    global t_want `"Failed: pins.do pins old_shares "inputs/gone.csv", which is not in the old folder, `O'. Check the line in pins.do and the line of old-data-folder.txt; if both are right and the old folder is on Dropbox, let Dropbox finish syncing (r(601))"'
+    quietly do "`here'/logsays.do" "`log'"
+    do "`rec'" "`out'" H144 "an old-folder pin whose input is not in the old folder stops the run with its sentence" 1 `said'
+
+    * ---- The sentences for a data root on Dropbox -----------------------------------------------------
+    * A processed version and a raw delivery that the data root lacks: each sentence says to check the
+    * line and let Dropbox finish syncing.
+    quietly do "`here'/setpin.do" "`MC'/pins.do" pin_toy v9
+    capture erase "`log'"
+    `child'
+    quietly do "`here'/setpin.do" "`MC'/pins.do" pin_toy v1
+    global t_want `"Failed: pins.do pins pin_toy "v9", which is not a version in the data root, `D': processed/toy/v9/ holds no manifest.txt. Check the line in pins.do; if it is right, let Dropbox finish syncing (r(601))"'
+    quietly do "`here'/logsays.do" "`log'"
+    do "`rec'" "`out'" H146 "a processed version the data root lacks stops a project outside a package with the sentence that says to let Dropbox finish syncing" 1 `said'
+    quietly do "`here'/setpin.do" "`MC'/pins.do" raw_toy toy-raw/2099-01-01
+    capture erase "`log'"
+    `child'
+    quietly do "`here'/setpin.do" "`MC'/pins.do" raw_toy toy-raw/2026-01-01
+    global t_want "Failed: pins.do pins raw/toy-raw/2099-01-01, which is not in the data root, `D'. Check the line in pins.do; if it is right, let Dropbox finish syncing (r(601))"
+    quietly do "`here'/logsays.do" "`log'"
+    do "`rec'" "`out'" H147 "a raw delivery the data root lacks stops a project outside a package with the sentence that says to let Dropbox finish syncing" 1 `said'
+    global t_want ""
+}
