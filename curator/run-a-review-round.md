@@ -14,7 +14,7 @@ flowchart LR
 
 A full run writes each case that no sheet lists yet into a new sheet, in `intermediate/<dataset>/`. Claude reports the line that names the sheet.
 
-If this machine cannot write that folder, the sheet goes to the build's `logs/`. When you ask, Claude copies it into `intermediate/<dataset>/` if this machine can write that folder; if it cannot, Claude says so.
+If the build cannot write to that folder, it writes the sheet into its own `logs/`. When you ask, Claude copies the sheet into `intermediate/<dataset>/`, or says that this machine still cannot write there.
 
 Tell the assistant, whose page is [Fill in a review sheet](../assistant/fill-in-a-review-sheet.md). The sheet stays in its folder.
 

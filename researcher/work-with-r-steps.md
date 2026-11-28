@@ -41,11 +41,11 @@ For a single step, Claude tells you what to type in Stata's window. Claude still
 
 [R steps](../reference/messages-project-run.md#r-steps) quotes each message. Each case has its own fix:
 
-- **R was not found, or is another version.** Claude looks on the machine for the right R. If it finds one, it asks whether it may write one line that names it into your Stata `profile.do`. On Windows, you then close Stata and start the run in a new Stata window. If the machine has no such R, only you install it.
+- **R was not found, or is another version.** Claude looks on the machine for the right R. If Claude finds one, it asks whether it may add a line that names this R to your Stata `profile.do`. On Windows, you then close Stata and start the run in a new Stata window. If the machine has no such R, only you install it.
 - **The packages are missing,** as in a fresh clone. Claude restores them. The message says to type a command in R: leave that to Claude.
 - **The project has no `renv.lock`, or it names no repository called `RENV`.** Claude sets up or repairs the project's R files.
 
-**Untested on Windows.** The place of `profile.do` there, `C:/Users/<you>/profile.do`, follows Stata's documentation.
+**Untested on Windows.** On Windows, `profile.do` is at `C:/Users/<you>/profile.do`, according to Stata's documentation.
 
 ## Add an R package, or take the packages of another date
 
@@ -55,14 +55,16 @@ For a single step, Claude tells you what to type in Stata's window. Claude still
 Install the R package <name>.
 ```
 
+Or, for another date:
+
 ```prompt
 Use the packages of <date>.
 ```
 
-Claude installs through `renv` and writes the change into `renv.lock`; no step installs a package. For another date, it changes only the address of the dated package snapshot, so an old project can keep its package versions. A package of an older date may not build on today's R: Claude names it and asks.
+Claude installs through `renv` and writes the change into `renv.lock`; no step installs a package. For another date, Claude changes only the address from which the packages of that date come, so an old project can keep its package versions. A package of an older date may fail to install on today's R: Claude names it and asks you what to do.
 
 ## After a change to the packages
 
-After any change to `renv.lock`, Claude restores the packages once in a fresh copy of the project under `temp/` and checks R there. If the project also has [Python steps](work-with-python-steps.md#after-a-change-to-the-packages), Claude restores Python in the same copy. On Windows, it asks you to run that check in Stata's window. Only then does Claude say that the change works.
+After any change to `renv.lock`, Claude restores the packages once in a fresh copy of the project under `temp/` and checks R there. If the project also has [Python steps](work-with-python-steps.md#after-a-change-to-the-packages), Claude restores Python in the same copy. On Windows, you run that check in Stata's window: Claude tells you what to type. Only then does Claude say that the change works.
 
 **Check.** Claude says what the check showed. Ask Claude to commit the changed `renv.lock` with the step that needs it.

@@ -42,4 +42,4 @@ One case needs no question: you asked for a commit or a push, and the pull that 
 
 ## What a single step does not tell you
 
-A single step runs on the working files as they were: the files in `temp/` that earlier steps saved. So it cannot show whether other results changed, and it marks the data flow page, `code/README.md`, not current. A Stata step that draws random numbers after another step that drew gives other numbers run alone than in the full run, and the full run's numbers are the ones that count. Report a number only after a full run. See also [What never to do](../reference/never-do.md).
+A single step runs on the working files as they were: the files in `temp/` that earlier steps saved. So it cannot show whether other results changed, and it marks the data flow page, `code/README.md`, not current. If a Stata step draws random numbers after an earlier step has drawn some, it gives other numbers when run alone than in the full run. The full run's numbers are the ones that count. Report a number only after a full run. See also [What never to do](../reference/never-do.md).

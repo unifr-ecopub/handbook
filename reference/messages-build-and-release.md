@@ -105,7 +105,7 @@ Failed: intermediate/<dataset>/staged.txt in the data root cannot be read (r(<co
 Failed: intermediate/<dataset>/<file>.dta in the data root is not a file of the candidate: no staged.txt there lists it. This build makes a file of that name, so nothing was run and nothing was staged. A hand-made table needs another name: rename it or move it away, and run the whole build again (r(602))
 ```
 
-Claude does not delete that file. **The data curator:** say whether Claude may rename the file or move it away; it does so only on your yes for that file.
+Claude does not delete that file. **The data curator:** say whether Claude may rename the file or move it away; it does so only with your yes for that file.
 
 ## A review round
 
@@ -119,7 +119,7 @@ Wrote intermediate/<dataset>/<dataset>-review-<n>.xlsx in the data root, with <n
 Wrote this build's logs/<dataset>-review-<n>.xlsx with <n> cases: this machine cannot write intermediate/<dataset>/ in the data root, so copy the file into that folder; the assistant fills in decision (1, 0 or blank) and note there.
 ```
 
-**The data curator:** ask Claude to copy the sheet into `intermediate/<dataset>/`, then tell the assistant. Claude copies it if this machine can write that folder; if it cannot, Claude says so.
+**The data curator:** ask Claude to copy the sheet into `intermediate/<dataset>/`, then tell the assistant. Claude copies it, or says that this machine still cannot write there.
 
 ```text
 <n> rows of the sheets in <folder> hold a decision that is not 1, 0 or blank: <sheets and rows>. The assistant corrects them in Excel; then run again.
@@ -138,7 +138,7 @@ A release that worked ends with the two lines quoted in [Release a version](../c
 The candidate could not be removed from <folder>/: <files> remain there. They belong to the candidate released as <dataset> v<N>: do not release them again. Close any program that has them open, then delete them from that folder; or leave them, and the next full build of <dataset> withdraws them.
 ```
 
-The version is released. **The data curator:** ask Claude to delete those files, which it does only on your yes, or leave them for the next build.
+The version is released. **The data curator:** ask Claude to delete those files, which it does only with your yes, or leave them for the next build.
 
 Every refusal ends `Nothing was released.` A refusal that sends you back to the build says what to do, as this one does:
 

@@ -114,7 +114,7 @@ Failed: pins.do pins pin_<dataset> "v<N>", which is not a version in the data ro
 Failed: pins.do pins pin_<dataset> "v<N>", which is not a version in the data root, <folder>: no dataset in processed/ there has that name. Check the line in pins.do; if it is right, let Dropbox finish syncing (r(601))
 ```
 
-The run checks each version that `code/pins.do` names before it clears anything. **You:** check the version and the dataset's name in [the data map](../data/data-map.md), or wait for Dropbox.
+The run checks each version that `code/pins.do` names before it clears anything. **You:** check the version in the build's `README.md` and the dataset's name in [the data map](../data/data-map.md), or wait for Dropbox.
 
 ```text
 Failed: pins.do pins pin_<dataset> "v<N>", which is not in this package's data/ folder, <folder>: processed/<dataset>/v<N>/ holds no manifest.txt. The package's README.md says what to do: a version it marks rebuild is rebuilt first, as its "Instructions to replicators" say; an input the package omits is obtained as "Inputs the package omits" says (r(601))
@@ -194,7 +194,7 @@ chair_use: <dataset> v<N>, which pins.do names, has no manifest in the data root
 chair_use: <dataset> v<N> holds no file <file>.dta here (<folder>). Check the name; if it is right: Let Dropbox finish syncing and run again: it delivers large files late.
 ```
 
-**You:** check the version or the name in [the data map](../data/data-map.md), then wait for Dropbox.
+**You:** check the version in the build's `README.md` and the file's name in [the data map](../data/data-map.md), then wait for Dropbox.
 
 ## During the steps
 
@@ -226,13 +226,13 @@ chair_merge: <n> rows are <result>, which expect(<results>) does not allow
 chair_merge: <n> rows are <result>, which expect does not allow
 ```
 
-A key repeats or is missing (an empty text counts as missing, in Stata, R and Python), or a merge gave rows its `expect` does not allow. R and Python steps print the third line. **You:** ask Claude why; what the step does next is your choice.
+A key repeats or is missing (an empty text counts as missing, in Stata, R and Python), or a merge produced rows that its `expect` does not allow. R and Python steps print the third line. **You:** ask Claude why; what the step does next is your choice.
 
 ```text
 chair_merge: <n> master only, <n> using only on <key>; listed in <folder>/<step>_merge<n>.csv: <note>
 ```
 
-The unmatched rows are listed: `<folder>` is `logs/qa`, or `temp/explore` for an explore file. If `expect` allows them, the step goes on; if not, the step stops with the line above.
+The unmatched rows are listed: `<folder>` is `logs/qa`, or `temp/explore` for an explore file. If `expect` allows them, the step goes on; if not, the step stops with a line of the previous box.
 
 ```text
 refusing to overwrite <file>: an exhibit is written once per run
@@ -248,7 +248,7 @@ Data flow page marked not current.
 Data flow page not written: code/README.md is hand-written.
 ```
 
-A step run alone, or a full run that stopped, marks [the data flow page](words.md) not current until the next full run. After the last line, **You:** ask Claude to move your text to `docs/`.
+A step run alone, or a full run that stopped, marks [the data flow page](words.md) not current until the next full run. The last line means that the page's file holds your own text. **You:** ask Claude to move it to `docs/`.
 
 ```text
 Data flow page not written: a step deleted temp/chair_flow.txt, the run's records.

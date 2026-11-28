@@ -61,15 +61,15 @@ Claude checks each requirement one at a time: git, Stata, the data root and, whe
 - In Explorer, open `chair-research-data`, click the address bar, copy the path, and give it to Claude.
 - Install what Claude names, keeping the choices its installer proposes, and say when it is done. Claude runs no installer, even if you ask: whatever needs an installer, administrator rights or a sign-in is yours.
 
-Claude then runs one example file to test the machine, and then runs everything.
+Claude then runs one example file for each language the project uses, to test the machine, and then runs everything.
 
-**Check.** The example run ends `Step complete`, the full run ends `Run complete`, and no file in your clone changed. If [exhibits](../reference/words.md) changed, Claude names them before any commit.
+**Check.** Each example run ends `Step complete`, the full run ends `Run complete`, and no file in your clone changed. If [exhibits](../reference/words.md) changed, Claude names them before any commit.
 
 On Windows, [you start the run yourself](../researcher/work-with-r-steps.md#run-the-project-on-windows) if the repo has R or Python steps.
 
 ## Mark the data curator's machine
 
-Only one machine stages candidates and releases versions: the data curator's. It is the machine whose clone of `data-processing` holds the file `curator-machine.txt` in its top folder. Git does not carry that file, so it marks that one machine alone. On every other machine a full build stages nothing and `release.do` refuses.
+Only one machine stages candidates and releases versions: the data curator's. It is the machine whose clone of `data-processing` holds the file `curator-machine.txt` in its top folder. Git does not carry that file, so the file marks that one machine alone. On every other machine a full build stages nothing and `release.do` refuses.
 
 **Ask Claude.** The data curator, on their own machine, in `data-processing`:
 
@@ -77,7 +77,7 @@ Only one machine stages candidates and releases versions: the data curator's. It
 This is the data curator's machine.
 ```
 
-Claude writes `curator-machine.txt` only on the data curator's word, and never because a build or a release asks for it. From then on, every full build on this machine first checks that it can write the data root's `processed/` folder, and stops before any step if it cannot.
+Claude writes `curator-machine.txt` only when the data curator asks, and never because a build or a release asks for it. From then on, every full build on this machine first checks that it can write to the data root's `processed/` folder, and stops before any step if it cannot.
 
 **Only you do.** When you move to another machine, delete `curator-machine.txt` from the old clone's top folder before Claude marks the new one.
 
