@@ -26,7 +26,7 @@ If you do not know how a run ended, ask "Did my run finish?"
 
 After a change to `paper/draft/` or `paper/results/`, Claude updates `paper/draft/main.pdf` in place with `latexmk` and reports whether it compiled or which missing exhibits stopped it. If `latexmk` is absent, Claude says so.
 
-On Windows, with R or Python steps, Claude cannot start a run: [you start it yourself](work-with-r-steps.md#run-the-project-on-windows).
+On Windows, Claude cannot start a run that needs R or Python: [you start it yourself](work-with-r-steps.md#run-the-project-on-windows).
 
 **Untested on Windows.** Until Claude's git works there, [GitHub Desktop's buttons](fix-a-rejected-push-or-a-conflict.md#if-claude-cannot-use-git-on-your-machine) stand in.
 

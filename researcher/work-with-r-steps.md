@@ -23,7 +23,7 @@ I want to write my first R step.
 
 ## Run the project on Windows
 
-On Windows, Claude cannot start the run if the project has R or Python steps: not a full run, not a single step, not an explore file.
+On Windows, Claude cannot start a run that needs R or Python: a full run of a project with R or Python steps, a single R or Python step, or an R or Python explore file. A single Stata step and a Stata explore file need neither, and Claude runs them itself.
 
 **Only you do.**
 
