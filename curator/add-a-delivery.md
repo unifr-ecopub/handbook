@@ -1,6 +1,6 @@
 # Add a raw delivery
 
-Claude copies a provider's files into the data root when you ask, and records them in the data map.
+Claude copies a provider's files into the data root when you ask, and records them in the data map. For the inputs that a moved-in project still reads from its old folder, see [Deliver the inputs a project still reads from its old folder](deliver-a-projects-old-inputs.md).
 
 ## Ask Claude to copy it
 

@@ -36,7 +36,7 @@ Each pipeline file becomes a step, in the old order. A file that several of them
 
 ## Inputs still read from the old folder
 
-With your yes, the project reads an input that the data root lacks where it lies in your old folder, through [an `old_` line in `code/pins.do`](../data/versions-and-pins.md), until the data curator delivers it. Claude's report lists each such input for the data curator. With your no, the steps that read it wait, and the other steps run.
+With your yes, the project reads an input that the data root lacks where it lies in your old folder, through [an `old_` line in `code/pins.do`](../data/versions-and-pins.md), until the data curator [delivers it](../curator/deliver-a-projects-old-inputs.md). Claude's report lists each such input for the data curator. With your no, the steps that read it wait, and the other steps run.
 
 Until the delivery, results are provisional, and Claude says so with every result. Claude treats the input as [restricted](../data/terms-of-use.md#sources-that-may-not-reach-an-outside-service) until you state its terms. When the data curator has delivered it, tell Claude: it reads the delivery instead, runs everything and compares again.
 

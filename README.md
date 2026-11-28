@@ -41,6 +41,7 @@ The platform keeps code on GitHub and data on Dropbox, and Claude does the techn
 - [Set up your machine](start/set-up-your-machine.md)
 - [Commit and push as the data curator](curator/commit-and-push.md)
 - [Add a raw delivery](curator/add-a-delivery.md)
+- [Deliver the inputs a project still reads from its old folder](curator/deliver-a-projects-old-inputs.md)
 - [Save a table made by hand for a build](curator/save-a-table-made-by-hand.md)
 - [Start a build](curator/start-a-build.md)
 - [Run a review round](curator/run-a-review-round.md)
