@@ -77,6 +77,17 @@ Failed: datamap.csv lists no processed file of <dataset>. No step was run, and n
 
 **The build author:** have Claude add or correct the map's rows.
 
+```text
+Failed: intermediate/<dataset>/staged.txt in the data root lists the file <name>, which holds a slash, a backslash, a colon or .. and so could name a file outside that folder: a full build never writes such a name, so the line was changed by hand. No step was run, and nothing was withdrawn or staged. Open staged.txt in that folder and find out who changed it; delete the candidate's files and staged.txt there by hand, and run the whole build again (r(459))
+```
+
+**The data curator:** open `staged.txt` in `intermediate/<dataset>/` and find out who changed it, delete the candidate's files and `staged.txt` there yourself, and ask for the build again.
+
+```text
+Failed: intermediate/<dataset>/staged.txt in the data root cannot be read (r(<code>)), so this build cannot tell which files there are the candidate's. No step was run, and nothing was withdrawn or staged. Close any program that has it open, and run the whole build again (r(603))
+```
+
+**The data curator:** close any program that has the file open, then ask for the build again.
 
 ```text
 Failed: intermediate/<dataset>/<file>.dta in the data root is not a file of the candidate: no staged.txt there lists it. This build makes a file of that name, so nothing was run and nothing was staged. A hand-made table needs another name: rename it or move it away, and run the whole build again (r(602))
