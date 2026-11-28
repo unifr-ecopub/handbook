@@ -143,6 +143,13 @@ release.do: <dataset> v<N> is released and cannot be changed. Release the next n
 **The data curator:** ask for the release of the next number. Do not ask for a build: it would replace a candidate that waits.
 
 ```text
+release.do: <dataset> v<N> is the highest released version, so the next version is v<N+1>, and a release takes the next number only. Run release.do again with v<N+1>. Nothing was released.
+release.do: no version of <dataset> is released yet, so this release is v1, and a release takes the next number only. Run release.do again with v1. Nothing was released.
+```
+
+**The data curator:** ask for the release under the number the sentence names.
+
+```text
 This machine is not marked as the data curator's: the top folder of this clone, <folder>, holds no curator-machine.txt, the file that marks the data curator's machine, and only that machine releases. Release on the data curator's machine; if this is it, that file is written there on the data curator's word, and release.do is run again. Nothing was released.
 ```
 

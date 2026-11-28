@@ -37,7 +37,7 @@ Claude's checks of a waiting candidate: its `staged.txt` holds a fingerprint, a 
 Release <dataset>.
 ```
 
-**Claude will ask you.** For your yes to `release.do`, in a message that shows the command. `<N>` is one more than the dataset's highest released version. After the release, what changed in this version.
+**Claude will ask you.** For your yes to `release.do`, in a message that shows the command. `<N>` is one more than the dataset's highest released version, or `v1` for the first; `release.do` refuses any other number. After the release, what changed in this version.
 
 **Check.** The release ends with these two lines:
 
