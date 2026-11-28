@@ -15,7 +15,9 @@
 # publishes.
 #
 # A new page appears on the website only once it is added to the list of
-# pages below. The run warns about a page that is missing from the list.
+# pages below. A page in the repo that is missing from the list, or a page in
+# the list that is not in the repo, stops the run with an error that names
+# the page, before anything is published.
 #
 # Nothing else depends on it. No project, build or test of the platform uses
 # this website, and nothing is installed on anyone's machine for it. If a run
@@ -154,6 +156,30 @@ jobs:
           faq.md
           '
 
+          # Every page in the repo must be in the list, and every page in the
+          # list in the repo. Otherwise the run stops here, before anything
+          # is made or published, and the website online stays as it was.
+          listed=$(printf '%s\n' "$pages" | sed 's/^ *//' | grep -v -e '^$' -e '^part: ')
+          bad=""
+          while read -r page; do
+            if ! grep -qxF "$page" <<< "$listed"; then
+              echo "::error::$page is not in the list of pages in .github/workflows/publish.yml. Add it to the list, where it belongs in the menu."
+              bad=yes
+            fi
+          done < <(find . -name '*.md' -not -path './.*' -not -path './_build/*' \
+              -not -path './tests/*' -not -name README.md -not -name CLAUDE.md \
+            | sed 's#^\./##' | sort)
+          while read -r line; do
+            if [ ! -f "$line" ]; then
+              echo "::error::$line is in the list of pages in .github/workflows/publish.yml but not in the repo. Take it off the list, or add the page."
+              bad=yes
+            fi
+          done <<< "$listed"
+          if [ -n "$bad" ]; then
+            echo "Nothing was published. The website online stays as it was."
+            exit 1
+          fi
+
           # A fresh folder for everything the render makes.
           rm -rf _build
           mkdir -p _build
@@ -210,8 +236,8 @@ jobs:
           EOF
 
           # Each page of the list is copied, as <page>.qmd, and added to the
-          # menu, as far as it exists. A part is written only once one of its pages exists,
-          # since Quarto refuses a part with no pages.
+          # menu. A part is written only once one of its pages is, since
+          # Quarto refuses a part with no pages.
           part=""
           opened=""
           while read -r line; do
@@ -219,10 +245,6 @@ jobs:
               "") continue ;;
               "part: "*) part="${line#part: }"; opened=""; continue ;;
             esac
-            if [ ! -f "$line" ]; then
-              echo "::warning::$line is in the list of pages but not in the repo"
-              continue
-            fi
             mkdir -p "_build/$(dirname "$line")"
             cp "$line" "_build/${line%.md}.qmd"
             if [ -z "$opened" ]; then
@@ -231,15 +253,6 @@ jobs:
             fi
             printf '        - %s\n' "${line%.md}.qmd" >> _build/_quarto.yml
           done <<< "$pages"
-
-          # A page in the repo that the list leaves out is not published.
-          find . -name '*.md' -not -path './.*' -not -path './_build/*' \
-              -not -path './tests/*' -not -name README.md -not -name CLAUDE.md \
-            | sed 's#^\./##' | sort | while read -r page; do
-            if ! printf '%s\n' "$pages" | sed 's/^ *//' | grep -qxF "$page"; then
-              echo "::warning::$page is not in the list of pages, so it is not published"
-            fi
-          done
 
           # In every copied page: a link to README.md becomes a link to the
           # start page; a link to another page, <page>.md, becomes a link to
