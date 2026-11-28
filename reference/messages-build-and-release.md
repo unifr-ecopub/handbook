@@ -51,10 +51,10 @@ Failed: Stata is in builds/<name>/code, but that folder's name on disk is <folde
 This stop comes before the dated log opens. **The build author:** start the build again from the folder as it is named.
 
 ```text
-Failed: no commit could be read from this clone: its .git/HEAD cannot be read, so this build cannot tell which commit it is made from. No step was run, and nothing was withdrawn or staged. Close any program that has it open, wait until GitHub Desktop or git has finished what it is doing, and run again (r(603))
+Failed: no commit could be read from this clone: <why>, so this build cannot tell which commit it is made from. No step was run, and nothing was withdrawn or staged. Close any program that has it open, wait until GitHub Desktop or git has finished what it is doing, and run again (r(603))
 ```
 
-**The build author:** close GitHub Desktop, then ask for the build again.
+`<why>` says why: its `.git/HEAD` cannot be read; it keeps its branches in git's reftable format, which cannot be read without git; or `ado/c/chair_commit.ado` cannot be run. **The build author:** for the first, close GitHub Desktop, then ask for the build again. For the second, build in a clone made with GitHub Desktop or `git clone`. For the third, discard in GitHub Desktop the change that removed or broke that file.
 
 ```text
 Failed: this machine is marked as the data curator's (curator-machine.txt in the top folder of this clone), but this build cannot write the data root's processed/ folder, <folder> (r(<code>)). No step was run, and nothing was withdrawn or staged. If this is the data curator's machine, check that the folder processed/ is there in the data root and that Dropbox gives this account the right to edit it; if it is not, delete curator-machine.txt from the top folder of this clone. Then run the whole build again (r(603))
@@ -76,6 +76,12 @@ Failed: pins.do pins <dataset> <version>, which has no manifest in the data root
 ```
 
 A line of the build's `pins.do` is wrong, or Dropbox has not yet delivered what it names. **The build author:** have Claude correct the line, or wait for Dropbox, then ask for the build again.
+
+```text
+Failed: temp/<file> could not be erased (r(<code>)). It is a file of an earlier run: a step could read it, or it could be staged as this run's, so no step was run, and nothing was withdrawn or staged. Close any program that has it open, or delete it by hand, and run the whole build again (r(603))
+```
+
+A full build first empties its own `temp/`. **The build author:** close the program that has the file open, then ask for the build again.
 
 ```text
 Failed: datamap.csv lists no processed file of <dataset>. No step was run, and nothing was withdrawn or staged: the candidate that may be waiting is as it was. Put the map's rows for <dataset> right (kind processed, name <dataset>/<file>), and run the whole build again (r(198))
@@ -171,7 +177,7 @@ release.do: the data root has no folder processed/ on this machine (<folder>), s
 release.do: no commit could be read from this copy of data-processing: <why>. The manifest of a version names the commit checked out when it is released, so a release needs a normal clone, made with GitHub Desktop or git clone, with its code committed there: release from the data curator's clone of data-processing. Nothing was released.
 ```
 
-`<why>` says why: it has no `.git` folder; it is a git worktree; it keeps its branches in git's reftable format; its `.git/HEAD` cannot be read; or no commit of 40 hexadecimal characters is checked out in it. **The data curator:** release from a clone made with GitHub Desktop or `git clone`.
+`<why>` says why: it has no `.git` folder; it is a git worktree; it keeps its branches in git's reftable format; its `.git/HEAD` cannot be read; no commit of 40 hexadecimal characters is checked out in it; or `ado/c/chair_commit.ado` cannot be run. **The data curator:** release from a clone made with GitHub Desktop or `git clone`.
 
 ```text
 release.do: nothing is staged for <dataset>: <folder>/ holds no staged.txt. A full run of the build's master.do on the data curator's machine stages its files there. What to do: put right, or undo, what this sentence names; then run the build's master.do again; then commit and push whatever is not yet committed and pushed, exactly as it is then; then run release.do again. Nothing was released.

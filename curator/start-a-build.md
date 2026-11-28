@@ -48,6 +48,6 @@ Claude follows its skill `add-stata-package`.
 
 **Claude will ask you.** Before it puts anything into `ado/`: for each candidate that waits, whether you release it first or have its build run again afterwards. Then your yes for the package, which Claude fetches once.
 
-**Check.** Claude names the package, its version and where it came from, and the step that needed it runs past the command. Ask Claude to [commit and push](commit-and-push.md) the new files under `ado/`.
+**Check.** Claude names the package, its version and where it came from, and the step that needed it runs past the command. Ask Claude to [commit and push](commit-and-push.md) the new and changed files under `ado/`.
 
 **What can go wrong.** A package that fetches other packages while it runs changes `ado/` during a build, and that build then stages nothing. Claude tells you which packages do so, and proposes the option that stops it where there is one.
