@@ -7,6 +7,13 @@
 # order of its menu, in one part per folder, with a menu between them and a
 # search box.
 #
+# The run has two parts. The first, "build", makes the website and hands it
+# to GitHub. The second, "deploy", starts only once the first has finished,
+# and publishes it. When both were one part, the publishing sometimes looked
+# for the website a moment too early, did not find it, and the run failed.
+# Each part may do only what it needs: the first reads the repo, the second
+# publishes.
+#
 # A new page appears on the website only once it is added to the list of
 # pages below. The run warns about a page that is missing from the list.
 #
@@ -53,11 +60,8 @@ on:
   push:
     branches: [main]
 
-# The least the run needs: read the repo, and publish to Pages.
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Nothing by default: each part below names the least it needs.
+permissions: {}
 
 # One publication at a time. The run that is publishing finishes: it is not
 # cancelled. A run queued meanwhile waits, and a newer run queued after it
@@ -67,11 +71,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # The first part: make the website and hand it to GitHub. It reads the
+  # repo, and reads the Pages settings for the website's address.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Get the repo
         uses: actions/checkout@v7
@@ -298,6 +304,18 @@ jobs:
         with:
           path: _build/_site
 
+  # The second part: publish the website that the first part handed over.
+  # It starts only once the first part has finished without an error.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish the website
         id: deployment
         uses: actions/deploy-pages@v5
