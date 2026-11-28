@@ -525,7 +525,7 @@ else {
 }
 if "`why'" != "" {
     tempname fh
-    foreach id in H52 H53 {
+    foreach id in H52 H53 H119 {
         file open `fh' using "`out'", write text append
         file write `fh' "TEST SKIP `id': `why'" _n
         file close `fh'
@@ -564,6 +564,10 @@ else {
     }
     capture erase "`x'/locked.txt"
     do "`rec'" "`out'" H52 "a file that cannot be erased when a full run starts ends the run with Failed and its name and closes the dated log so chair_use then reads pins.do afresh" 0 `=(`rc' == 0) + 1000 * (!`ok' | `open' | !`v')'
+    * That run marked the data flow page not current, at the file it could not erase, and left no
+    * record file.
+    mata: s = cat(st_local("P") + "/code/README.md"); st_local("mark", strofreal(sum(s :== "**Not current:** full run stopped at " + char(96) + "temp/explore/locked.txt" + char(96) + ".") == 1 & !fileexists(st_local("P") + "/temp/chair_flow.txt")))
+    do "`rec'" "`out'" H119 "a full run that cannot erase a file marks the data flow page not current at that file and leaves no record file" 1 `mark'
     * A single step: the one exhibit named after it lies in a folder that cannot be written.
     local x "`P'/paper/results/figures"
     local fs : dir "`x'" files "01_fig*", respectcase
@@ -992,4 +996,225 @@ global t_want "Data flow page not written: code/README.md is hand-written."
 quietly do "`here'/logsays.do" "`W'/h82.log"
 mata: s = cat(st_local("pg")); st_local("kept", strofreal(rows(s) == 3 ? s[1] == "# Notes on the code" & s[3] == "Written by hand." : 0))
 do "`rec'" "`out'" H82 "a hand-written code/README.md is left as it is by a full run and by a single step" 0 `=`rc' + 1000 * (!`kept' | `nsaid' != 1)'
+global t_want ""
+
+* ---- Checks before anything is cleared; the step names ---------------------------------------------
+* A project of its own, Q, with two Stata steps that each write a draw as a number, and an explore
+* file that saves what chair_use loaded.
+local Q "`W'/steps"
+local QC "`Q'/code"
+quietly do "`here'/copytree.do" "`tmpl'" "`Q'"
+quietly do "`here'/copytree.do" "`R'" "`Q'/data"
+quietly do "`here'/setpin.do" "`QC'/pins.do" pin_toy v1
+quietly do "`here'/setpin.do" "`QC'/pins.do" raw_toy toy-raw/2026-01-01
+mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+foreach s in dataprep/01_draw analysis/02_draw {
+    local n = substr("`s'", strpos("`s'", "/") + 1, .)
+    mata: f = st_local("QC") + "/`s'.do"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, "tempname t"); fput(fh, "file open " + char(96) + "t' using " + char(34) + "" + char(36) + "{p_results}/numbers/`n'.txt" + char(34) + ", write text"); fput(fh, "file write " + char(96) + "t' %21x (runiform()) _n"); fput(fh, "file close " + char(96) + "t'"); fclose(fh)
+}
+mata: f = st_local("QC") + "/explore/01_look.do"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, "chair_use toy/toy, clear"); fput(fh, "save " + char(34) + "" + char(36) + "{p_temp}/explore/stamped.dta" + char(34) + ", replace"); fclose(fh)
+mata: f = st_local("QC") + "/explore/02_mytoy.do"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, "chair_use my-toy/toy, clear"); fclose(fh)
+* A processed version that pins.do names and that the data root does not hold stops the run with
+* its sentence before the dated log is opened and before anything is cleared; here the package's.
+quietly do "`here'/markers.do" "`Q'" plant
+mata: st_local("nlogs", strofreal(rows(dir(st_local("Q") + "/logs", "files", "master_*.smcl"))))
+quietly do "`here'/setpin.do" "`QC'/pins.do" pin_toy v9
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h108.log", text name(h108)
+capture noisily do master.do
+local rc = _rc
+log close h108
+quietly cd "`here'"
+quietly do "`here'/setpin.do" "`QC'/pins.do" pin_toy v1
+global t_want `"Failed: pins.do pins pin_toy "v9", which is not in this package's data/ folder, `Q'/data: processed/toy/v9/ holds no manifest.txt. The package's README.md says what to do: a version it marks rebuild is rebuilt first, as its "Instructions to replicators" say; an input the package omits is obtained as "Inputs the package omits" says (r(601))"'
+global t_without ""
+quietly do "`here'/logsays.do" "`W'/h108.log"
+mata: st_local("nolog", strofreal(rows(dir(st_local("Q") + "/logs", "files", "master_*.smcl")) == strtoreal(st_local("nlogs"))))
+quietly do "`here'/markers.do" "`Q'" check
+do "`rec'" "`out'" H108 "a processed version pins.do names that the data root lacks stops the run with its sentence before the dated log is opened and before anything is cleared" 601 `=`rc' + 1000 * (!`said' | !`kept' | !`nolog')'
+* A pin's name is the dataset's after strtoname(): pin_my_toy is the dataset my-toy, which passes
+* the check and loads; a pin of no dataset in processed/ says so.
+quietly do "`here'/toyversion.do" "`Q'/data" my-toy v1 toy 30
+quietly do "`here'/setpin.do" "`QC'/pins.do" pin_my_toy v1
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h109.log", text name(h109)
+capture noisily do master.do explore/02_mytoy.do
+local rc = _rc
+log close h109
+quietly cd "`here'"
+global t_want "chair_use: my-toy/toy v1"
+quietly do "`here'/logsays.do" "`W'/h109.log"
+local ok = `said'
+quietly do "`here'/setpin.do" "`QC'/pins.do" pin_nope v1
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h109b.log", text name(h109b)
+capture noisily do master.do explore/02_mytoy.do
+local rc2 = _rc
+log close h109b
+quietly cd "`here'"
+mata: s = cat(st_local("QC") + "/pins.do"); s = select(s, !ustrregexm(s, "^global pin_(nope|my_toy) ")); unlink(st_local("QC") + "/pins.do"); fh = fopen(st_local("QC") + "/pins.do", "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+global t_want `"Failed: pins.do pins pin_nope "v1", which is not in this package's data/ folder, `Q'/data: no dataset in processed/ there has that name."'
+quietly do "`here'/logsays.do" "`W'/h109b.log"
+do "`rec'" "`out'" H109 "a pin whose name is the dataset's after strtoname passes the check and loads and a pin of no dataset stops with its sentence" 0 `=`rc' + (`rc2' != 601) + 1000 * (!`ok' | !`said')'
+* A block comment in pins.do, which R and Python cannot read as Stata does, stops the run with its
+* sentence before anything is cleared: a whole block, its opening after // on a pin line, and its
+* opening inside a pin's value.
+copy "`QC'/pins.do" "`W'/pins.keep", replace
+local n 0
+foreach id in H110 H112 H148 {
+    local ++n
+    copy "`W'/pins.keep" "`QC'/pins.do", replace
+    if `n' == 1 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "/* an earlier pin, kept as a note:"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34)); fput(fh, "*/"); fclose(fh)
+    if `n' == 2 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "global pin_aa " + char(34) + "v1" + char(34) + " // /*"); fput(fh, "global pin_aa " + char(34) + "v2" + char(34)); fput(fh, "// */"); fclose(fh)
+    if `n' == 3 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "global raw_c " + char(34) + "src/*x" + char(34)); fclose(fh)
+    mata: s = cat(st_local("QC") + "/pins.do"); st_local("line", strofreal(selectindex(strpos(s, "/*") :| strpos(s, "*/"))[1]))
+    quietly do "`here'/markers.do" "`Q'" plant
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h110.log", text name(h110) replace
+    capture noisily do master.do
+    local rc = _rc
+    log close h110
+    quietly cd "`here'"
+    global t_want "Failed: pins.do holds a /* */ comment (line `line'), which R and Python steps cannot read as Stata does: comment a line out with * at its start instead, and run again (r(198))"
+    global t_without ""
+    quietly do "`here'/logsays.do" "`W'/h110.log"
+    quietly do "`here'/markers.do" "`Q'" check
+    local why = cond(`n' == 1, "a whole block", cond(`n' == 2, "/* after // on a pin line", "/* inside a pin's value"))
+    do "`rec'" "`out'" `id' "a /* */ comment in pins.do (`why') stops the run with its sentence before anything is cleared" 198 `=`rc' + 1000 * (!`said' | !`kept')'
+}
+copy "`W'/pins.keep" "`QC'/pins.do", replace
+* What chair_use loaded and the explore file saved names the file inside the data root, and no path
+* of the machine.
+sleep 1100
+quietly cd "`QC'"
+capture noisily do master.do explore/01_look.do
+quietly cd "`here'"
+local stamp ""
+capture noisily {
+    use "`Q'/temp/explore/stamped.dta", clear
+    local stamp : char _dta[chair_from]
+    clear
+}
+do "`rec'" "`out'" H111 "the lineage chair_use stamps on its data which save keeps is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `=`"`stamp'"' == "processed/toy/v1/toy.dta"'
+* The record file of a run that was stopped, left in temp/, is gone once chair_flow begin has run:
+* the full run does not stop on it.
+mata: fh = fopen(st_local("Q") + "/temp/chair_flow.txt", "w"); fput(fh, "step" + char(9) + "dataprep/01_draw.do"); fclose(fh)
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h113.log", text name(h113)
+capture noisily do master.do
+local rc = _rc
+log close h113
+quietly cd "`here'"
+global t_want "Run complete."
+quietly do "`here'/logsays.do" "`W'/h113.log"
+do "`rec'" "`out'" H113 "a full run after a run that was stopped with the record file left in temp ends Run complete" 0 `=`rc' + 1000 * !`said''
+* A step whose file name begins with another step's whole file name, or has the same name in another
+* folder, stops the run with a sentence that names both steps, before the dated log is opened and
+* before anything is cleared. An explore file still runs.
+local n 114
+foreach list in "dataprep/01_draw.do analysis/02_draw.do analysis/01_draw_b.do" "dataprep/01_draw.do analysis/02_draw.do analysis/01_DRAW.R" {
+    mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + st_local("list") : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+    quietly do "`here'/markers.do" "`Q'" plant
+    mata: st_local("nlogs", strofreal(rows(dir(st_local("Q") + "/logs", "files", "master_*.smcl"))))
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h`n'.log", text name(h`n')
+    capture noisily do master.do analysis/02_draw.do
+    local rc = _rc
+    log close h`n'
+    quietly cd "`here'"
+    if `n' == 114 global t_want "Failed: the file name of the step analysis/01_draw_b.do begins with the whole file name of the step dataprep/01_draw.do, 01_draw, so a run of dataprep/01_draw.do alone would erase the exhibits of analysis/01_draw_b.do too: rename one of the two files, and its name in the step list of master.do, and run again (r(198))"
+    else global t_want "Failed: the steps dataprep/01_draw.do and analysis/01_DRAW.R have the same file name, 01_draw, so a run of either alone would erase the exhibits of the other too: rename one of the two files, and its name in the step list of master.do, and run again (r(198))"
+    quietly do "`here'/logsays.do" "`W'/h`n'.log"
+    mata: st_local("nolog", strofreal(rows(dir(st_local("Q") + "/logs", "files", "master_*.smcl")) == strtoreal(st_local("nlogs"))))
+    quietly do "`here'/markers.do" "`Q'" check
+    local got`n' = `rc' + 1000 * (!`said' | !`kept' | !`nolog')
+    local n = `n' + 1
+}
+sleep 1100
+quietly cd "`QC'"
+capture noisily do master.do explore/01_look.do
+local rcx = _rc
+quietly cd "`here'"
+do "`rec'" "`out'" H114 "a step whose file name begins with another step's whole file name stops the run with a sentence that names both before anything is cleared" 198 `got114'
+do "`rec'" "`out'" H115 "two steps with the same file name in other folders whatever the case stop the run with a sentence that names both before anything is cleared and an explore file still runs" 198 `=`got115' + 1000 * (`rcx' != 0)'
+* R and Python are checked only where the run needs them: in a project with an R and a Python step,
+* where neither R nor Python is ready, one Stata step and a .do explore file run and check neither,
+* and a full run still stops on R.
+mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do analysis/03_r.R analysis/04_py.py" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+local rpath `"${RSCRIPT_PATH}"'
+global RSCRIPT_PATH "`W'/nowhere/Rscript"
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h116.log", text name(h116)
+capture noisily do master.do analysis/02_draw.do
+local rc = _rc
+sleep 1100
+capture noisily do master.do explore/01_look.do
+local rc = `rc' + _rc
+log close h116
+quietly cd "`here'"
+global t_want "R executable not found"
+quietly do "`here'/logsays.do" "`W'/h116.log"
+local r = `said'
+global t_want "Checking this project's Python"
+quietly do "`here'/logsays.do" "`W'/h116.log"
+local py = `said'
+global t_want "Step complete: "
+quietly do "`here'/logsays.do" "`W'/h116.log"
+do "`rec'" "`out'" H116 "one Stata step and a .do explore file of a project with R and Python steps run without checking R or Python" 0 `=`rc' + 1000 * (`r' | `py' | `nsaid' != 2)'
+sleep 1100
+quietly cd "`QC'"
+log using "`W'/h117.log", text name(h117)
+capture noisily do master.do
+local rc = _rc
+log close h117
+quietly cd "`here'"
+global RSCRIPT_PATH `"`rpath'"'
+global t_want "Failed: R is not ready for this project, for the reason just above."
+quietly do "`here'/logsays.do" "`W'/h117.log"
+do "`rec'" "`out'" H117 "a full run of that project checks R and stops where it is not ready" 601 `=`rc' + 1000 * !`said''
+* A full run whose records cannot be written after a step stops with Failed and marks the data flow
+* page not current, though the record file, read-only, cannot be deleted; the next run names that
+* file. A step makes the record file read-only with chmod, which Windows lacks.
+if c(os) == "Windows" {
+    tempname fh
+    file open `fh' using "`out'", write text append
+    file write `fh' "TEST SKIP H118: a file is made read-only with chmod, which Windows lacks" _n
+    file close `fh'
+}
+else {
+    mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do analysis/03_lock.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
+    mata: f = st_local("QC") + "/analysis/03_lock.do"; if (fileexists(f)) unlink(f); fh = fopen(f, "w"); fput(fh, "shell chmod a-w " + char(34) + "" + char(36) + "{p_temp}/chair_flow.txt" + char(34) + ""); fclose(fh)
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h118.log", text name(h118)
+    capture noisily do master.do
+    local rc = _rc
+    log close h118
+    quietly cd "`here'"
+    global t_want "Failed: the data flow page's records in `Q'/temp/chair_flow.txt cannot be written"
+    quietly do "`here'/logsays.do" "`W'/h118.log"
+    mata: s = cat(st_local("QC") + "/README.md"); st_local("mark", strofreal(sum(s :== "**Not current:** full run stopped at " + char(96) + "analysis/03_lock.do" + char(96) + ".") == 1))
+    local ok1 = `said'
+    * The next run cannot delete that record file either: its sentence names it.
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h118b.log", text name(h118b)
+    capture noisily do master.do
+    local rc2 = _rc
+    log close h118b
+    quietly cd "`here'"
+    global t_want "Failed: the file `Q'/temp/chair_flow.txt, the records of a run that stopped, cannot be deleted: delete that file, and run again"
+    quietly do "`here'/logsays.do" "`W'/h118b.log"
+    local named = `said'
+    capture shell chmod u+w "`Q'/temp/chair_flow.txt"
+    do "`rec'" "`out'" H118 "a full run whose records cannot be written after a step stops with Failed and marks the data flow page not current and the next run names the record file it cannot delete" 1 `=(`rc' != 0) & `ok1' & `mark' & (`rc2' != 0) & `named''
+}
+mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 global t_want ""
