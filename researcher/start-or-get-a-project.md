@@ -12,7 +12,7 @@ Start a new project <project>.
 
 Claude creates a private repo from `project-template` with `gh` and clones it into your projects folder. Without `gh` or a sign-in, create the repo on github.com with **Use this template** on `project-template`; Claude clones it once it is there (not yet tested).
 
-**Only you do.** Once Claude has made a repo for you, ask the data curator to give the team of all members the role **Write** on it. If your account cannot create repositories in the organisation, give the data curator the project's bare name and nothing more. The names `data`, `data-processing`, `handbook` and `project-template` are taken. The data curator [makes the repo from the template](../curator/manage-repos-and-people.md#create-a-project-repo-from-the-template).
+**Only you do.** Once Claude has made a repo for you, ask the data curator to give the team of all members the role **Write** on it. If your account cannot create repositories in the organisation, give the data curator the project's bare name and nothing more. Choose a name that no repo of the chair's organisation already has, as `data-processing`, `handbook` and `project-template` do. GitHub refuses a name that is taken there; Claude holds no list of taken names. The data curator [makes the repo from the template](../curator/manage-repos-and-people.md#create-a-project-repo-from-the-template).
 
 Never make a project from a ZIP or `git archive`: a folder without `AGENTS.md` and `.claude/` is not a working project.
 
