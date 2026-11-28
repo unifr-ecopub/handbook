@@ -24,7 +24,7 @@ Claude commits, then pulls, then pushes. Four things can come between:
 
 - Someone pushed first: Claude pulls, says what came, and pushes again.
 - A conflict: Claude shows both sides of each file and changes nothing until you choose. Until the merge is finished, it runs no build and no release.
-- A pull that git refuses because of changes not yet committed: Claude stops, lists those files and discards nothing. The commit that Claude made stays on this machine and is not pushed. Those files are committed first, when you ask.
+- A pull that git refuses because of changes not yet committed: Claude stops, lists those files and discards nothing. The commit that Claude made stays on this machine and is not pushed. When you ask, Claude commits those files; only then can the pull go through.
 - A pull that brought commits while [a candidate](../data/versions-and-pins.md#a-candidate-is-not-a-version) waits: Claude says whether they touch the code that makes that dataset. If they do, Claude says that its build must be run again before a release, and runs it when you ask.
 
 ## A commit you did not make

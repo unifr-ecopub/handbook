@@ -157,7 +157,7 @@ Failed: the steps <step> and <step> have the same file name, <name>, so a run of
 Failed: master.do lists the step <step> twice. A step is listed once: delete the second, and run again (r(198))
 ```
 
-A run of one step first erases the exhibits whose names begin with that step's file name, so no step's file name may begin with another's. An explore file still runs. **You:** ask Claude to rename one of the two steps.
+A run of one step first erases the exhibits whose names begin with that step's file name, so no step's file name may begin with another's. An explore file still runs. **You:** ask Claude to rename one of the two steps, or to delete the second listing.
 
 ```text
 Failed: cannot open the dated log <file>: another run started in the same second, or this project's logs/ folder cannot be written. Run again.

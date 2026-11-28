@@ -29,9 +29,9 @@ Claude fetches the template from the chair's own organisation on GitHub. If noth
 **Claude will ask you.** For your yes, after it shows:
 
 - which files change, which are new and which are removed, each with what it brings;
-- each of the template's own files that was changed in the project, by you or by a package put into `ado/`, by name: the template's file replaces it, and the change is lost. If you want to keep such a change, say no: Claude then takes nothing;
+- by name, each of the template's own files that was changed in the project, by you or by a package put into `ado/`: the template's file replaces it, and the change is lost. If you want to keep such a change, say no: Claude then takes nothing;
 - each edit it proposes to `code/master.do`, outside your project's block, and to the files a project fills in: `README.md`, `decisions.md`, `checklist.md`, `replication/README.md` and `.gitignore`;
-- where your own text is in `code/README.md`, a move to `docs/`, since the run writes the data flow page into that file;
+- where your own text is in `code/README.md`, a move to `docs/`, since the run writes the data flow page into `code/README.md`;
 - that it pulls first.
 
 The template's own files come together:
