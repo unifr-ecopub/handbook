@@ -32,6 +32,7 @@ The platform keeps code on GitHub and data on Dropbox, and Claude does the techn
 - [Work on a project with Python steps](researcher/work-with-python-steps.md)
 - [Add a Stata package to a project](researcher/add-a-stata-package.md)
 - [Have your code and your paper reviewed](researcher/review-code-and-paper.md)
+- [Read the data flow page](researcher/read-the-data-flow-page.md)
 - [Start a new project, or get one onto your machine](researcher/start-or-get-a-project.md)
 - [Move an existing project in](researcher/move-an-existing-project-in.md)
 - [Update a project from the template](researcher/update-from-the-template.md)
