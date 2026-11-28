@@ -66,7 +66,7 @@ A commit records the changed files with a summary. A push sends the commit to Gi
 Commit and push.
 ```
 
-Claude pulls, lists the changed files in plain words, and commits them to `main`, the project's one line of history. Before its first push in a session, Claude tells you that the first push from this machine opens a GitHub sign-in window, and waits for you. Sign in with your GitHub Desktop account. Claude then says that it is pushed.
+Claude pulls, lists the changed files in plain words, and commits them to `main`, the project's one line of history. Before its first push in a session, Claude tells you that the first push from this machine opens a GitHub sign-in window, and waits for you. Sign in with your GitHub account. Claude then says that it is pushed.
 
 **Untested on Windows.** If git or the sign-in fails, use [GitHub Desktop's buttons](../researcher/fix-a-rejected-push-or-a-conflict.md#if-claude-cannot-use-git-on-your-machine) instead.
 
