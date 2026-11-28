@@ -1,14 +1,28 @@
 # Publish the handbook as a website
 #
-# What it does: on every push to main, GitHub turns README.md, the pages in
+# What it does: on a push to main, GitHub turns README.md, the pages in
 # start/, researcher/, curator/, assistant/, data/, claude/ and reference/,
 # and faq.md into a small website with Quarto and publishes it on GitHub
 # Pages. README.md becomes the start page. The other pages follow in the
 # order of its menu, in one part per folder, with a menu between them and a
 # search box.
 #
+# A push that changes only the tests (tests/), CLAUDE.md, Claude's settings
+# (.claude/) or .gitignore starts no run, since it changes no page. Any other
+# push to main does, and so does a change to this file. To publish by hand:
+# on github.com, Actions > Publish the handbook > Run workflow.
+#
+# The run has two parts. The first, "build", makes the website and hands it
+# to GitHub. The second, "deploy", starts only once the first has finished,
+# and publishes it. When both were one part, the publishing sometimes looked
+# for the website a moment too early, did not find it, and the run failed.
+# Each part may do only what it needs: the first reads the repo, the second
+# publishes.
+#
 # A new page appears on the website only once it is added to the list of
-# pages below. The run warns about a page that is missing from the list.
+# pages below. A page in the repo that is missing from the list, or a page in
+# the list that is not in the repo, stops the run with an error that names
+# the page, before anything is published.
 #
 # Nothing else depends on it. No project, build or test of the platform uses
 # this website, and nothing is installed on anyone's machine for it. If a run
@@ -52,12 +66,15 @@ name: Publish the handbook
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "tests/**"
+      - "CLAUDE.md"
+      - ".claude/**"
+      - ".gitignore"
+  workflow_dispatch:
 
-# The least the run needs: read the repo, and publish to Pages.
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Nothing by default: each part below names the least it needs.
+permissions: {}
 
 # One publication at a time. The run that is publishing finishes: it is not
 # cancelled. A run queued meanwhile waits, and a newer run queued after it
@@ -67,11 +84,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # The first part: make the website and hand it to GitHub. It reads the
+  # repo, and reads the Pages settings for the website's address.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
     steps:
       - name: Get the repo
         uses: actions/checkout@v7
@@ -148,6 +167,30 @@ jobs:
           faq.md
           '
 
+          # Every page in the repo must be in the list, and every page in the
+          # list in the repo. Otherwise the run stops here, before anything
+          # is made or published, and the website online stays as it was.
+          listed=$(printf '%s\n' "$pages" | sed 's/^ *//' | grep -v -e '^$' -e '^part: ')
+          bad=""
+          while read -r page; do
+            if ! grep -qxF "$page" <<< "$listed"; then
+              echo "::error::$page is not in the list of pages in .github/workflows/publish.yml. Add it to the list, where it belongs in the menu."
+              bad=yes
+            fi
+          done < <(find . -name '*.md' -not -path './.*' -not -path './_build/*' \
+              -not -path './tests/*' -not -name README.md -not -name CLAUDE.md \
+            | sed 's#^\./##' | sort)
+          while read -r line; do
+            if [ ! -f "$line" ]; then
+              echo "::error::$line is in the list of pages in .github/workflows/publish.yml but not in the repo. Take it off the list, or add the page."
+              bad=yes
+            fi
+          done <<< "$listed"
+          if [ -n "$bad" ]; then
+            echo "Nothing was published. The website online stays as it was."
+            exit 1
+          fi
+
           # A fresh folder for everything the render makes.
           rm -rf _build
           mkdir -p _build
@@ -204,8 +247,8 @@ jobs:
           EOF
 
           # Each page of the list is copied, as <page>.qmd, and added to the
-          # menu, as far as it exists. A part is written only once one of its pages exists,
-          # since Quarto refuses a part with no pages.
+          # menu. A part is written only once one of its pages is, since
+          # Quarto refuses a part with no pages.
           part=""
           opened=""
           while read -r line; do
@@ -213,10 +256,6 @@ jobs:
               "") continue ;;
               "part: "*) part="${line#part: }"; opened=""; continue ;;
             esac
-            if [ ! -f "$line" ]; then
-              echo "::warning::$line is in the list of pages but not in the repo"
-              continue
-            fi
             mkdir -p "_build/$(dirname "$line")"
             cp "$line" "_build/${line%.md}.qmd"
             if [ -z "$opened" ]; then
@@ -225,15 +264,6 @@ jobs:
             fi
             printf '        - %s\n' "${line%.md}.qmd" >> _build/_quarto.yml
           done <<< "$pages"
-
-          # A page in the repo that the list leaves out is not published.
-          find . -name '*.md' -not -path './.*' -not -path './_build/*' \
-              -not -path './tests/*' -not -name README.md -not -name CLAUDE.md \
-            | sed 's#^\./##' | sort | while read -r page; do
-            if ! printf '%s\n' "$pages" | sed 's/^ *//' | grep -qxF "$page"; then
-              echo "::warning::$page is not in the list of pages, so it is not published"
-            fi
-          done
 
           # In every copied page: a link to README.md becomes a link to the
           # start page; a link to another page, <page>.md, becomes a link to
@@ -298,6 +328,18 @@ jobs:
         with:
           path: _build/_site
 
+  # The second part: publish the website that the first part handed over.
+  # It starts only once the first part has finished without an error.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish the website
         id: deployment
         uses: actions/deploy-pages@v5
