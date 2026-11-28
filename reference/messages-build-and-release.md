@@ -32,9 +32,17 @@ Failed: the code that makes <dataset> changed while this build ran: <what>. The 
 
 If a candidate was waiting, a sentence before the last one says that it was withdrawn when the run began, so nothing is staged. **The data curator:** once nothing else is changing the code, ask for the build again.
 
-A failed step and a single step print the same lines as in [a project run](messages-project-run.md#how-a-run-ends).
+A failed step and a single step print the same lines as in [a project run](messages-project-run.md#how-a-run-ends). On the data curator's machine, a failed step of a full run that withdrew a candidate adds one sentence:
+
+```text
+Failed: <step> (r(<code>)). The candidate that was waiting in the data root's intermediate/<dataset>/ was withdrawn before the steps ran, so nothing is staged for <dataset> until a full build ends with Run complete.
+```
+
+Every other stop after the withdrawal says the same. **The data curator:** once the step is put right, ask for the build again.
 
 ## Before a build runs
+
+A build stops with a project's sentence when [the data root was not found](messages-project-run.md#before-anything-runs-the-machine-checks). Unlike a project, a build has opened its dated log before that check, so such a stop leaves one. Each stop in this section comes before the candidate is withdrawn: a candidate that waits stays as it was.
 
 ```text
 Failed: this machine is marked as the data curator's (curator-machine.txt in the top folder of this clone), but this build cannot write the data root's processed/ folder, <folder> (r(<code>)). No step was run, and nothing was withdrawn or staged. If this is the data curator's machine, check that the folder processed/ is there in the data root and that Dropbox gives this account the right to edit it; if it is not, delete curator-machine.txt from the top folder of this clone. Then run the whole build again (r(603))
@@ -48,7 +56,15 @@ Failed: this machine is marked as the data curator's (curator-machine.txt in the
 
 The build goes on. **The data curator:** delete that one file from `processed/`.
 
-A build stops with a project's sentences when [the data root was not found](messages-project-run.md#before-anything-runs-the-machine-checks) and when [a pinned raw delivery is not there](messages-project-run.md#the-pins). Unlike a project, a build has opened its dated log before these checks, so such a stop leaves one.
+```text
+Failed: pins.do stops with an error (r(<code>)): put right the line that is wrong, which the lines above show. No step was run, and nothing was withdrawn or staged; run again (r(198))
+Failed: pins.do pins raw/<source>/<date>, which is not in the data root, <folder>. No step was run, and nothing was withdrawn or staged. Check the line in pins.do; if it is right, let Dropbox finish syncing (r(601))
+Failed: pins.do pins pin_<name> <version>, and the data root's processed/ (<folder>) holds no dataset of that name. No step was run, and nothing was withdrawn or staged. Check the line in pins.do; if it is right, let Dropbox finish syncing (r(601))
+Failed: pins.do pins <dataset> <version>, which has no manifest in the data root (<folder>/manifest.txt), so it is not a released version. No step was run, and nothing was withdrawn or staged. Check the version on its line in pins.do; if it is right, let Dropbox finish syncing (r(601))
+```
+
+A line of the build's `pins.do` is wrong, or Dropbox has not yet delivered what it names. **The build author:** have Claude correct the line, or wait for Dropbox, then ask for the build again.
+
 
 ```text
 Failed: intermediate/<dataset>/<file>.dta in the data root is not a file of the candidate: no staged.txt there lists it. This build makes a file of that name, so nothing was run and nothing was staged. A hand-made table needs another name: rename it or move it away, and run the whole build again (r(602))
