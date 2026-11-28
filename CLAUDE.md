@@ -40,10 +40,10 @@ are the clones in the folder beside this repo.
 - **`tests/` are the template's tests.** They change only together with the template. To run
   them: `cd tests`, then `stata-se -b do run_tests.do` (on Windows `StataSE-64.exe /e do
   run_tests.do`). Batch mode reports success whatever happens: read `tests/results.txt`, which
-  holds one line per case, beginning `TEST PASS`, `TEST FAIL` or `TEST SKIP`, and ends with the
+  holds one line per case, beginning `TEST PASS`, `TEST FAIL` or `TEST SKIP`, then a line `project-template tested: commit <hash>, ...` that says whether its files were as committed, and ends with the
   summary line `template tests: <n> passed, <n> failed, <n> skipped (results.txt)`; read also
   `tests/run_tests.log`, written by your run. The R cases need R at the minor version the
-  template's `renv.lock` names and the network for their one restore; without them, and on
+  template's `renv.lock` names and the network for their one restore; the Python cases need `uv` and the network for their one `uv sync --frozen`, and skip on Windows; the cases of a project that is not a package start a Stata of their own; without them, and on
   Windows in batch mode, each writes `TEST SKIP` with the reason. Report the counts, quote any
   failure in full, and say why cases were skipped: on Windows the data curator runs the tests in
   Stata's window to run the R cases.
