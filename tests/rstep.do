@@ -10,7 +10,9 @@
 * a chair_append; the merge keeps a tibble, the master's row order and a column of its own named
 * .chair_l, the name an earlier version used inside), rdup (chair_save on a key that
 * repeats), rbad (chair_merge with an outcome expect lacks), rkeys (using-only keys of another type
-* than the master's: factor levels, a fraction against whole numbers), rside (a key named side)
+* than the master's: factor levels, a fraction against whole numbers), rside (a key named side),
+* rblank (chair_save on a text key with an empty value), rstamp (the lineage chair_use() puts on
+* what it loads)
 args P s kind
 local stem = substr("`s'", strrpos("`s'", "/") + 1, .)
 local stem = substr("`stem'", 1, strlen("`stem'") - 2)
@@ -41,6 +43,8 @@ if "`kind'" == "rkeys" {
     mata: b = b \ `"g <- chair_merge(data.frame(k = 1L), data.frame(k = 1.5), type = "1:1", on = "k", expect = c("left_only", "right_only"))"' \ `"stopifnot(isTRUE(all.equal(sort(g@k), c(1, 1.5))))"' \ `"cat("rkeys: done\n")"'
 }
 if "`kind'" == "rside" mata: b = b \ `"s <- chair_merge(data.frame(side = 1L), data.frame(side = 2L), type = "1:1", on = "side", expect = c("left_only", "right_only"))"'
+if "`kind'" == "rblank" mata: b = b \ `"chair_save(data.frame(id = c("a", "")), file.path(P@temp, "explore", "blank.dta"), key = "id")"'
+if "`kind'" == "rstamp" mata: b = b \ `"l <- attr(chair_use("toy/toy"), "chair_lineage")"' \ `"cat("lineage:", l, "\n")"'
 if "`kind'" == "digit" mata: b = b \ `"d <- chair_use("1toy/toy")"' \ `"cat(sprintf("digit: %d rows\n", nrow(d)))"'
 mata: t = cat(st_local("P") + "/code/templates/step.R"); m = selectindex(strpos(t, "stop(" + char(34) + "templates/step.R is a template") :== 1); st_local("m", strofreal(rows(m) == 1 ? m[1] : 0))
 if "`m'" == "0" {
