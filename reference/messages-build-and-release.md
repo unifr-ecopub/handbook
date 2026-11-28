@@ -51,6 +51,12 @@ Failed: Stata is in builds/<name>/code, but that folder's name on disk is <folde
 This stop comes before the dated log opens. **The build author:** start the build again from the folder as it is named.
 
 ```text
+Failed: no commit could be read from this clone: its .git/HEAD cannot be read, so this build cannot tell which commit it is made from. No step was run, and nothing was withdrawn or staged. Close any program that has it open, wait until GitHub Desktop or git has finished what it is doing, and run again (r(603))
+```
+
+**The build author:** close GitHub Desktop, then ask for the build again.
+
+```text
 Failed: this machine is marked as the data curator's (curator-machine.txt in the top folder of this clone), but this build cannot write the data root's processed/ folder, <folder> (r(<code>)). No step was run, and nothing was withdrawn or staged. If this is the data curator's machine, check that the folder processed/ is there in the data root and that Dropbox gives this account the right to edit it; if it is not, delete curator-machine.txt from the top folder of this clone. Then run the whole build again (r(603))
 ```
 
@@ -154,6 +160,12 @@ This machine is not marked as the data curator's: the top folder of this clone, 
 ```
 
 **The data curator:** release from your own machine. If this is it, [mark it](../start/set-up-your-machine.md#mark-the-data-curators-machine) first.
+
+```text
+release.do: the data root has no folder processed/ on this machine (<folder>), so release.do cannot tell which versions are released, and writes nothing. Let Dropbox finish syncing, or check that chair-research-data.txt in your home folder names the data root; then run release.do again. Nothing was released.
+```
+
+**The data curator:** wait until Dropbox shows the data root synced, then ask for the release again.
 
 ```text
 release.do: no commit could be read from this copy of data-processing: <why>. The manifest of a version names the commit checked out when it is released, so a release needs a normal clone, made with GitHub Desktop or git clone, with its code committed there: release from the data curator's clone of data-processing. Nothing was released.
