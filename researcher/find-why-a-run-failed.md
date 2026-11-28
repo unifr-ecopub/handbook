@@ -14,7 +14,7 @@ The run failed: why?
 This number looks wrong.
 ```
 
-Claude reads the run's log, makes the fault appear again through `master.do`, and looks at the data with explore files, counts first. Before running its first explore file, or reading past a log's command, outcome line and Stata error, Claude checks the `README.md` and terms of each source the step uses. It reports the cause: the file, the line, and what happens there. On Windows, with R or Python steps, [you start each run yourself](work-with-r-steps.md#run-the-project-on-windows).
+Claude reads the run's log, makes the fault appear again through `master.do`, and looks at the data with explore files, counts first. Before running its first explore file, or reading past a log's command, outcome line and Stata error, Claude checks the `README.md` and terms of each source the step uses. It reports the cause: the file, the line, and what happens there. On Windows, [you start each run that needs R or Python yourself](work-with-r-steps.md#run-the-project-on-windows).
 
 **Claude will ask you.** The value you expected, if neither the log nor git shows it.
 
@@ -45,9 +45,10 @@ A run clears nothing in `temp/` or `paper/results/` when it stops on a check bef
 - the guard
 - `ado/`
 - the data root
-- `pins.do`
+- `pins.do`, and the deliveries and versions it names
 - old-folder checks
-- software checks
+- the steps' file names
+- software checks: R and Python, where the run needs them
 - the step or explore name
 
 Any check before the step name stops before `master.do` opens a dated log in `logs/`. In that case, Claude reads the `Failed:` line in Stata's batch log in `code/` (`master.log`, or the step's `.log`), or asks what Stata displayed in its window.

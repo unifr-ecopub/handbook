@@ -31,7 +31,7 @@ With your yes, Claude copies `.python-version`, `pyproject.toml` and `uv.lock` f
 
 ## Run the project on Windows
 
-On Windows, Claude cannot start any run in a project with Python steps. This covers full runs, single steps and explore files.
+On Windows, Claude cannot start a run that needs Python: a full run of a project with Python steps, a single Python step, or a Python explore file. A single Stata step and a Stata explore file need neither R nor Python, and Claude runs them itself.
 
 **Only you do.**
 
@@ -49,7 +49,7 @@ You can run a Python step directly in your editor to inspect code.
 
 ## When master.do says Python is not ready
 
-Every run that names a `.py` file checks `.python-version`, `uv.lock` and `.venv/` before running any step; [Python steps](../reference/messages-project-run.md#python-steps) quotes each message. Tell Claude what the run says, and it handles each case:
+Every run that needs Python (a full run of a project with Python steps, a single Python step, a Python explore file) checks `.python-version`, `uv.lock` and `.venv/` before running any step; [Python steps](../reference/messages-project-run.md#python-steps) quotes each message. Tell Claude what the run says, and it handles each case:
 
 - **Missing or outdated packages:** in a fresh clone or after a pull, Claude runs `uv sync --frozen` to fetch Python and the packages into `.venv/`. If `uv` is missing, you or IT install it first.
 - **Missing `uv.lock`:** Claude copies the starter files from `code/templates/py-project/` and syncs `.venv/`.
