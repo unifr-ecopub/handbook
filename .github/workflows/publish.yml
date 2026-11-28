@@ -1,11 +1,16 @@
 # Publish the handbook as a website
 #
-# What it does: on every push to main, GitHub turns README.md, the pages in
+# What it does: on a push to main, GitHub turns README.md, the pages in
 # start/, researcher/, curator/, assistant/, data/, claude/ and reference/,
 # and faq.md into a small website with Quarto and publishes it on GitHub
 # Pages. README.md becomes the start page. The other pages follow in the
 # order of its menu, in one part per folder, with a menu between them and a
 # search box.
+#
+# A push that changes only the tests (tests/), CLAUDE.md, Claude's settings
+# (.claude/) or .gitignore starts no run, since it changes no page. Any other
+# push to main does, and so does a change to this file. To publish by hand:
+# on github.com, Actions > Publish the handbook > Run workflow.
 #
 # The run has two parts. The first, "build", makes the website and hands it
 # to GitHub. The second, "deploy", starts only once the first has finished,
@@ -61,6 +66,12 @@ name: Publish the handbook
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "tests/**"
+      - "CLAUDE.md"
+      - ".claude/**"
+      - ".gitignore"
+  workflow_dispatch:
 
 # Nothing by default: each part below names the least it needs.
 permissions: {}
