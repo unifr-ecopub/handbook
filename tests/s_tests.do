@@ -370,7 +370,7 @@ local rc = _rc
 quietly cd "`here'"
 do "`rec'" "`out'" H23 "an abbreviated variable name stops a run" 111 `rc'
 * The fixed seed: the first draw inside a run is the same in two runs started from other seeds,
-* and is the first draw after the seed that master.do names on its line  local seed <n> .
+* and is the first draw after the seed that master.do sets.
 mata: fh = fopen(st_local("C") + "/explore/04_draw.do", "w"); fput(fh, "file open draw using " + char(34) + char(36) + "{p_temp}/explore/draw.txt" + char(34) + ", write text replace"); fput(fh, "file write draw %21x (runiform()) _n"); fput(fh, "file close draw"); fclose(fh)
 local d ""
 foreach seed in 999 1 {
@@ -385,7 +385,7 @@ foreach seed in 999 1 {
     else mata: st_local("d", st_local("d") + " " + strtrim(cat(st_local("P") + "/temp/explore/draw.txt")[1]))
     capture erase "`P'/temp/explore/draw.txt"
 }
-mata: s = cat(st_local("C") + "/master.do"); s = select(s, ustrregexm(s, "^local seed [0-9]+$")); st_local("seed", rows(s) == 1 ? substr(s[1], 12, .) : "")
+mata: s = cat(st_local("C") + "/master.do"); s = select(s, ustrregexm(s, "^set seed [0-9]+$")); st_local("seed", rows(s) == 1 ? substr(s[1], 10, .) : "")
 local same 0
 if "`seed'" != "" {
     set seed `seed'
@@ -1059,21 +1059,40 @@ mata: s = cat(st_local("QC") + "/pins.do"); s = select(s, !ustrregexm(s, "^globa
 global t_want `"Failed: pins.do pins pin_nope "v1", which is not in this package's data/ folder, `Q'/data: no dataset in processed/ there has that name."'
 quietly do "`here'/logsays.do" "`W'/h109b.log"
 do "`rec'" "`out'" H109 "a pin whose name is the dataset's after strtoname passes the check and loads and a pin of no dataset stops with its sentence" 0 `=`rc' + (`rc2' != 601) + 1000 * (!`ok' | !`said')'
-* A pin line inside a /* */ block, which Stata skips, is not a second line for the same name: the
-* run goes on and loads the version of the live line.
-mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "/* an earlier pin, kept as a note:"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34)); fput(fh, "*/"); fclose(fh)
-sleep 1100
-quietly cd "`QC'"
-log using "`W'/h110.log", text name(h110)
-capture noisily do master.do explore/01_look.do
-local rc = _rc
-log close h110
-quietly cd "`here'"
-global t_want "chair_use: toy/toy v1"
-quietly do "`here'/logsays.do" "`W'/h110.log"
-do "`rec'" "`out'" H110 "a pin line inside a block comment of pins.do is not taken for a second line and the live line's version loads" 0 `=`rc' + 1000 * !`said''
+* A block comment in pins.do, which R and Python cannot read as Stata does, stops the run with its
+* sentence before anything is cleared: a whole block, its opening after // on a pin line, and its
+* opening inside a pin's value.
+copy "`QC'/pins.do" "`W'/pins.keep", replace
+local n 0
+foreach id in H110 H112 H148 {
+    local ++n
+    copy "`W'/pins.keep" "`QC'/pins.do", replace
+    if `n' == 1 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "/* an earlier pin, kept as a note:"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34)); fput(fh, "*/"); fclose(fh)
+    if `n' == 2 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "global pin_aa " + char(34) + "v1" + char(34) + " // /*"); fput(fh, "global pin_aa " + char(34) + "v2" + char(34)); fput(fh, "// */"); fclose(fh)
+    if `n' == 3 mata: fh = fopen(st_local("QC") + "/pins.do", "a"); fput(fh, "global raw_c " + char(34) + "src/*x" + char(34)); fclose(fh)
+    mata: s = cat(st_local("QC") + "/pins.do"); st_local("line", strofreal(selectindex(strpos(s, "/*") :| strpos(s, "*/"))[1]))
+    quietly do "`here'/markers.do" "`Q'" plant
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h110.log", text name(h110) replace
+    capture noisily do master.do
+    local rc = _rc
+    log close h110
+    quietly cd "`here'"
+    global t_want "Failed: pins.do holds a /* */ comment (line `line'), which R and Python steps cannot read as Stata does: comment a line out with * at its start instead, and run again (r(198))"
+    global t_without ""
+    quietly do "`here'/logsays.do" "`W'/h110.log"
+    quietly do "`here'/markers.do" "`Q'" check
+    local why = cond(`n' == 1, "a whole block", cond(`n' == 2, "/* after // on a pin line", "/* inside a pin's value"))
+    do "`rec'" "`out'" `id' "a /* */ comment in pins.do (`why') stops the run with its sentence before anything is cleared" 198 `=`rc' + 1000 * (!`said' | !`kept')'
+}
+copy "`W'/pins.keep" "`QC'/pins.do", replace
 * What chair_use loaded and the explore file saved names the file inside the data root, and no path
 * of the machine.
+sleep 1100
+quietly cd "`QC'"
+capture noisily do master.do explore/01_look.do
+quietly cd "`here'"
 local stamp ""
 capture noisily {
     use "`Q'/temp/explore/stamped.dta", clear
@@ -1081,30 +1100,6 @@ capture noisily {
     clear
 }
 do "`rec'" "`out'" H111 "the lineage chair_use stamps on its data which save keeps is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `=`"`stamp'"' == "processed/toy/v1/toy.dta"'
-* Every Stata step starts from the seed: the second step draws the same number in a full run, after
-* the first step drew, and run alone, and it is the first draw after the seed master.do names.
-sleep 1100
-quietly cd "`QC'"
-capture noisily do master.do
-local rc = _rc
-quietly cd "`here'"
-local full ""
-capture mata: st_local("full", strtrim(cat(st_local("Q") + "/paper/results/numbers/02_draw.txt")[1]))
-sleep 1100
-quietly cd "`QC'"
-capture noisily do master.do analysis/02_draw.do
-local rc = `rc' + _rc
-quietly cd "`here'"
-local alone ""
-capture mata: st_local("alone", strtrim(cat(st_local("Q") + "/paper/results/numbers/02_draw.txt")[1]))
-mata: s = cat(st_local("QC") + "/master.do"); s = select(s, ustrregexm(s, "^local seed [0-9]+$")); st_local("seed", rows(s) == 1 ? substr(s[1], 12, .) : "")
-local same 0
-if "`seed'" != "" {
-    set seed `seed'
-    local ref = strtrim(string(runiform(), "%21x"))
-    local same = "`full'" == "`ref'" & "`alone'" == "`ref'"
-}
-do "`rec'" "`out'" H112 "a Stata step draws the same number in a full run after another step drew and run alone: the seed is set before every Stata step" 0 `=`rc' + 1000 * !`same''
 * The record file of a run that was stopped, left in temp/, is gone once chair_flow begin has run:
 * the full run does not stop on it.
 mata: fh = fopen(st_local("Q") + "/temp/chair_flow.txt", "w"); fput(fh, "step" + char(9) + "dataprep/01_draw.do"); fclose(fh)
@@ -1185,8 +1180,8 @@ global t_want "Failed: R is not ready for this project, for the reason just abov
 quietly do "`here'/logsays.do" "`W'/h117.log"
 do "`rec'" "`out'" H117 "a full run of that project checks R and stops where it is not ready" 601 `=`rc' + 1000 * !`said''
 * A full run whose records cannot be written after a step stops with Failed and marks the data flow
-* page not current, though the record file, read-only, cannot be deleted. A step makes the record
-* file read-only with chmod, which Windows lacks.
+* page not current, though the record file, read-only, cannot be deleted; the next run names that
+* file. A step makes the record file read-only with chmod, which Windows lacks.
 if c(os) == "Windows" {
     tempname fh
     file open `fh' using "`out'", write text append
@@ -1206,8 +1201,20 @@ else {
     global t_want "Failed: the data flow page's records in `Q'/temp/chair_flow.txt cannot be written"
     quietly do "`here'/logsays.do" "`W'/h118.log"
     mata: s = cat(st_local("QC") + "/README.md"); st_local("mark", strofreal(sum(s :== "**Not current:** full run stopped at " + char(96) + "analysis/03_lock.do" + char(96) + ".") == 1))
+    local ok1 = `said'
+    * The next run cannot delete that record file either: its sentence names it.
+    sleep 1100
+    quietly cd "`QC'"
+    log using "`W'/h118b.log", text name(h118b)
+    capture noisily do master.do
+    local rc2 = _rc
+    log close h118b
+    quietly cd "`here'"
+    global t_want "Failed: the file `Q'/temp/chair_flow.txt, the records of a run that stopped, cannot be deleted: delete that file, and run again"
+    quietly do "`here'/logsays.do" "`W'/h118b.log"
+    local named = `said'
     capture shell chmod u+w "`Q'/temp/chair_flow.txt"
-    do "`rec'" "`out'" H118 "a full run whose records cannot be written after a step stops with Failed and marks the data flow page not current" 1 `=(`rc' != 0) & `said' & `mark''
+    do "`rec'" "`out'" H118 "a full run whose records cannot be written after a step stops with Failed and marks the data flow page not current and the next run names the record file it cannot delete" 1 `=(`rc' != 0) & `ok1' & `mark' & (`rc2' != 0) & `named''
 }
 mata: f = st_local("Q") + "/code/master.do"; s = cat(f); for (k = 1; k <= rows(s); k++) s[k] = substr(s[k], 1, 12) == "local steps " ? "local steps " + "dataprep/01_draw.do analysis/02_draw.do" : s[k]; unlink(f); fh = fopen(f, "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 global t_want ""

@@ -18,7 +18,7 @@ local R "`W'/data"
 local out "`here'/results.txt"
 local rec "`here'/record.do"
 local tmpl = substr("`here'", 1, strrpos(substr("`here'", 1, strrpos("`here'", "/") - 1), "/")) + "project-template"
-local rcases H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50 H51 H57 H58 H59 H64 H65 H66 H67 H68 H83 H84 H85 H98 H99 H120 H121 H122
+local rcases H30 H31 H32 H33 H34 H35 H36 H37 H38 H39 H41 H42 H43 H44 H45 H46 H47 H48 H49 H50 H51 H57 H58 H59 H64 H65 H66 H67 H68 H83 H84 H85 H98 H99 H120 H122
 local P "`W'/r toy"
 local C "`P'/code"
 quietly do "`here'/copytree.do" "`tmpl'" "`P'"
@@ -332,7 +332,7 @@ quietly cd "`here'"
 global t_want "chair_use: toy/toy v1"
 quietly do "`here'/logsays.do" "`W'/h43.log"
 do "`rec'" "`out'" H43 "a pin line that ends with a comment is read by the Stata step and by the R step of one run" 0 `=`rc' + 1000 * (`nsaid' != 2)'
-* The same with a comment written /* */.
+* A comment written with a slash and a star, which R reads otherwise than Stata, stops the run.
 mata: s = cat(st_local("C") + "/pins.do"); s = select(s, !ustrregexm(s, "^global pin_toy ")) \ ("global pin_toy " + char(34) + "v1" + char(34) + " /* a note */"); unlink(st_local("C") + "/pins.do"); fh = fopen(st_local("C") + "/pins.do", "w"); for (k = 1; k <= rows(s); k++) fput(fh, s[k]); fclose(fh)
 sleep 1100
 quietly cd "`C'"
@@ -341,9 +341,10 @@ capture noisily do master.do
 local rc = _rc
 log close h59
 quietly cd "`here'"
-global t_want "chair_use: toy/toy v1"
+mata: s = cat(st_local("C") + "/pins.do"); st_local("line", strofreal(selectindex(strpos(s, "/*"))[1]))
+global t_want "Failed: pins.do holds a /* */ comment (line `line'), which R and Python steps cannot read as Stata does"
 quietly do "`here'/logsays.do" "`W'/h59.log"
-do "`rec'" "`out'" H59 "a pin line that ends with a /* */ comment is read by the Stata step and by the R step of one run" 0 `=`rc' + 1000 * (`nsaid' != 2)'
+do "`rec'" "`out'" H59 "a pin line that ends with a /* */ comment stops a run of a project with R steps with its sentence" 198 `=`rc' + 1000 * !`said'
 * A dataset pinned on two lines stops the R step run on its own, naming the lines.
 quietly do "`here'/setpin.do" "`C'/pins.do" pin_toy v1
 mata: fh = fopen(st_local("C") + "/pins.do", "a"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34)); fclose(fh)
@@ -682,25 +683,16 @@ global t_without ""
 quietly do "`here'/logsays.do" "`W'/h120.log"
 mata: st_local("nofile", strofreal(!fileexists(st_local("P") + "/temp/explore/blank.dta")))
 do "`rec'" "`out'" H120 "in R chair_save refuses a text key with an empty value with the sentence for a missing key and saves nothing" 1 `=(`rc' != 0) & `said' & `nofile''
-* A pin line inside a /* */ block of pins.do is no line for R either: the R explore file loads the
-* version of the live line, and the run does not stop on two lines.
-copy "`C'/pins.do" "`W'/pins.keep", replace
-mata: fh = fopen(st_local("C") + "/pins.do", "a"); fput(fh, "/* an earlier pin, kept as a note:"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34) + " /* inner */"); fput(fh, "*/"); fclose(fh)
 quietly do "`here'/rstep.do" "`P'" explore/08_rstamp.R rstamp
 sleep 1100
 quietly cd "`C'"
-log using "`W'/h121.log", text name(h121)
+log using "`W'/h122.log", text name(h122)
 capture noisily do master.do explore/08_rstamp.R
-local rc = _rc
-log close h121
+log close h122
 quietly cd "`here'"
-copy "`W'/pins.keep" "`C'/pins.do", replace
-global t_want "chair_use: toy/toy v1"
-quietly do "`here'/logsays.do" "`W'/h121.log"
-do "`rec'" "`out'" H121 "a pin line inside a block comment of pins.do is no line for R and the live line's version loads" 0 `=`rc' + 1000 * !`said''
 * What chair_use() loads carries the file inside the data root as its lineage, which saveRDS()
 * keeps, and no path of the machine.
 global t_want "lineage: processed/toy/v1/toy.dta"
-quietly do "`here'/logsays.do" "`W'/h121.log"
+quietly do "`here'/logsays.do" "`W'/h122.log"
 do "`rec'" "`out'" H122 "the lineage chair_use() puts on what it loads in R is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `said'
 global t_want ""

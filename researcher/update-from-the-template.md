@@ -1,6 +1,6 @@
 # Update a project from the template
 
-Each project starts from `project-template` once. A later change to the template, such as new rules for Claude or a changed chair program, reaches the project only when you ask. Claude then compares the project's files with the template as it stands now, and brings across what differs. A first update and a later one follow the same steps, and the project keeps no record of past updates: Claude tells from the template's own history which version of the template each file of the project comes from.
+Each project starts from `project-template` once. A later change to the template, such as new rules for Claude or a changed chair program, reaches the project only when you ask. Claude then compares the project's files with the template as it stands now, and brings across what differs. A first update and a later one follow the same steps, and the project keeps no record of past updates: Claude tells from the template's own history whether a file of the template's own was changed in the project.
 
 This is not how you read a new version of a dataset: see [Move to a new version of a dataset](move-to-a-new-version.md). Your colleagues' work comes with "Pull."
 
@@ -28,9 +28,8 @@ Claude fetches the template from the chair's own organisation on GitHub. If noth
 
 **Claude will ask you.** For your yes, after it shows:
 
-- which version of the template the project's files come from: its date, and how many changes of the template the project lacks;
 - which files change, which are new and which go, each with what it brings;
-- each of the template's own files that was changed or deleted in the project, by you or by a package put into `ado/`, by name: the template's file replaces it, and the change is lost. If you want to keep such a change, say no: Claude then takes nothing;
+- each of the template's own files that was changed in the project, by you or by a package put into `ado/`, by name: the template's file replaces it, and the change is lost. If you want to keep such a change, say no: Claude then takes nothing;
 - each edit it proposes to `code/master.do`, outside your project's block, and to the files a project fills in: `README.md`, `decisions.md`, `checklist.md`, `replication/README.md` and `.gitignore`;
 - where your own text is in `code/README.md`, a move to `docs/`, since the run writes the data flow page there;
 - a pull first.

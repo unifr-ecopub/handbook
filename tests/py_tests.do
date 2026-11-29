@@ -12,7 +12,7 @@ local R "`W'/data"
 local out "`here'/results.txt"
 local rec "`here'/record.do"
 local tmpl = substr("`here'", 1, strrpos(substr("`here'", 1, strrpos("`here'", "/") - 1), "/")) + "project-template"
-local pycases H86 H87 H100 H101 H103 H123 H124 H125 H126 H127 H128 H129 H130 H131 H132 H133 H134 H135 H136 H137
+local pycases H86 H87 H100 H101 H103 H123 H124 H125 H126 H127 H128 H129 H130 H131 H132 H133 H134 H135 H137
 local P "`W'/py"
 local C "`P'/code"
 quietly do "`here'/copytree.do" "`tmpl'" "`P'"
@@ -334,23 +334,16 @@ global t_want "chair_save: id does not identify a row of blank.dta: a value repe
 quietly do "`here'/logsays.do" "`W'/h135.log"
 mata: st_local("nofile", strofreal(!fileexists(st_local("P") + "/temp/explore/blank.dta")))
 do "`rec'" "`out'" H135 "in Python chair_save refuses a text key with an empty value with the sentence for a missing key and saves nothing" 1 `=(`rc' != 0) & `said' & `nofile''
-* A pin line inside a /* */ block of pins.do is no line for Python either; and what chair_use()
-* loads carries the file inside the data root as its lineage, which to_pickle() keeps.
-copy "`C'/pins.do" "`W'/pins.keep", replace
-mata: fh = fopen(st_local("C") + "/pins.do", "a"); fput(fh, "/* an earlier pin, kept as a note:"); fput(fh, "global pin_toy " + char(34) + "v2" + char(34) + " /* inner */"); fput(fh, "*/"); fclose(fh)
+* What chair_use() loads carries the file inside the data root as its lineage, which to_pickle()
+* keeps, and no path of the machine.
 quietly do "`here'/pystep.do" "`P'" explore/06_pystamp.py stamp
 sleep 1100
 quietly cd "`C'"
-log using "`W'/h136.log", text name(h136)
+log using "`W'/h137.log", text name(h137)
 capture noisily do master.do explore/06_pystamp.py
-local rc = _rc
-log close h136
+log close h137
 quietly cd "`here'"
-copy "`W'/pins.keep" "`C'/pins.do", replace
-global t_want "chair_use: toy/toy v1"
-quietly do "`here'/logsays.do" "`W'/h136.log"
-do "`rec'" "`out'" H136 "a pin line inside a block comment of pins.do is no line for Python and the live line's version loads" 0 `=`rc' + 1000 * !`said''
 global t_want "lineage: processed/toy/v1/toy.dta"
-quietly do "`here'/logsays.do" "`W'/h136.log"
+quietly do "`here'/logsays.do" "`W'/h137.log"
 do "`rec'" "`out'" H137 "the lineage chair_use() puts on what it loads in Python is processed/<dataset>/<version>/<file>.dta with no path of the machine" 1 `said'
 global t_want ""

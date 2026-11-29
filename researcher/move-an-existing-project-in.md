@@ -32,7 +32,7 @@ What you confirm goes under **Decided** in `decisions.md`. Every other choice st
 
 Each pipeline file becomes a step, in the old order. A file that several of them pull in becomes a helper, in `code/helpers/`.
 
-**Check.** A full run ends `Run complete`. Claude reports each difference between an old and a new exhibit with both values, and what it knows about the cause. Three things may differ by design: a package's version, the order of text in R, and the random draws of an old Stata file that drew after another one from a seed the old master set once, since every Stata step now starts from the seed. On Windows, with R or Python steps, [start each run yourself](work-with-r-steps.md#run-the-project-on-windows).
+**Check.** A full run ends `Run complete`. Claude reports each difference between an old and a new exhibit with both values, and what it knows about the cause. Two things may differ by design: a package's version, and the order of text in R. On Windows, with R or Python steps, [start each run yourself](work-with-r-steps.md#run-the-project-on-windows).
 
 ## Inputs still read from the old folder
 

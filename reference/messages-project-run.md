@@ -56,7 +56,7 @@ Failed: the data root was not found: the file <file> names <folder>, which is no
 Failed: R does not run in Stata's batch mode on Windows, so this run, which needs it, was not started: open Stata, cd into this project's code folder and type  do master.do <step>  there (r(601))
 ```
 
-The sentence names Python, or R and Python, where the run needs them; after a full run it reads `do master.do  there`. Nothing needs installing. **You:** [start the run in Stata's window](../researcher/work-with-r-steps.md#run-the-project-on-windows).
+The sentence names Python, or R and Python, where the run needs them; for a full run it reads `do master.do  there`. Nothing needs installing. **You:** [start the run in Stata's window](../researcher/work-with-r-steps.md#run-the-project-on-windows).
 
 ```text
 Failed: R is not ready for this project, for the reason just above. If no R was found: install R at the version renv.lock names, or, where it is installed in a folder of your own, put the line  global RSCRIPT_PATH <path to Rscript, in double quotes>  into your Stata profile.do (r(601))
@@ -83,7 +83,13 @@ Failed: the file <file>, left by an earlier check of Python, cannot be deleted, 
 Failed: pins.do sets <pin> twice, on lines <line> and <line>. A dataset, a raw delivery or an input of the old folder is pinned on one line: delete the line that is wrong, and run again (r(198))
 ```
 
-**Claude:** asks which line is right, deletes the other and runs again. A line inside a `/* */` comment does not count.
+**Claude:** asks which line is right, deletes the other and runs again.
+
+```text
+Failed: pins.do holds a /* */ comment (line <n>), which R and Python steps cannot read as Stata does: comment a line out with * at its start instead, and run again (r(198))
+```
+
+**Claude:** comments the line out with `*` at its start, or removes the comment, and runs again.
 
 ```text
 Failed: pins.do (r(<code>))
